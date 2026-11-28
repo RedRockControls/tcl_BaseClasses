@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_Stream_AddRead_LINT_WithArgType" Id="{93a157b5-8909-4502-8b2d-4b07724e550e}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Add and read LINT with arg type'}
+{attribute 'Category' := 'tcl_BaseClasses/Stream/With Arg Type Checking'}
+FUNCTION_BLOCK FB_Test_Stream_AddRead_LINT_WithArgType EXTENDS T_TclTestBase
+VAR
+    Stream  : T_Stream(StreamLength := 2);
+    ArgType : E_ArgTypeId := E_ArgTypeId.Type_LINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Stream.Init(2);
+
+// Act
+Stream.SetNextArgTypeId(ArgType);
+Stream.Add_LINT(123456789);
+Stream.SetReadPosition(0);
+
+// Assert
+CheckEqual_ArgType(Stream.GetNextArgTypeId(), ArgType, 'Stream.GetNextArgTypeId()');
+CheckEqual_LINT(Stream.Read_LINT(), 123456789, 'Stream.Read_LINT()');
+
+// All the data written has been read. (StreamLength can be larger than the data, as the buffer grows by doubling.)
+CheckEqual_LINT(Stream.ReadPosition, Stream.WritePosition, 'Read position is not at the end of the data');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{1aeaaa5b-ad96-4c4e-859a-8b7ec2eb7e1e}" />
+    <Method Name="CleanUp" Id="{10b48092-564b-4505-8b01-e491d755f502}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stream.Init(2); // initial size
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,65 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Notification_HandlerRemovedDuringRaise" Id="{eaa3c414-c470-41d8-b75f-abe98f1a746d}" SpecialFunc="None">
+    <Declaration><![CDATA[// Fault: Raise iterated the live handler list, so when a handler was removed during Raise the remaining
+// handlers shifted down and the next one was skipped. The same happens when another task adds or removes
+// handlers while Raise is running; this test reproduces it deterministically in one task.
+{attribute 'Name' := 'Removing a handler during Raise does not skip others'}
+{attribute 'Category' := 'tcl_BaseClasses/Notifications'}
+FUNCTION_BLOCK Test_Notification_HandlerRemovedDuringRaise EXTENDS T_NotificationTestBase
+VAR
+    Notification : T_Notification<5>;
+    SelfRemoving : T_SelfRemovingHandler;
+    HandlerB     : T_NotificationHandler;
+    HandlerC     : T_NotificationHandler;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange: handler list is [SelfRemoving, HandlerB, HandlerC]
+HandlerB.NotificationQueueingEnabled := TRUE;
+HandlerC.NotificationQueueingEnabled := TRUE;
+Drain(HandlerB);
+Drain(HandlerC);
+
+Notification.ClearNotificationHandlers();
+SelfRemoving.Subscribe(Notification);
+Notification.AddNotificationHandler(HandlerB).AddNotificationHandler(HandlerC);
+
+// Act 1: SelfRemoving removes itself while being notified
+Notification.Raise();
+
+// Assert 1: every handler was notified exactly once
+CheckEqual_DINT(SelfRemoving.NotificationCount, 1, 'SelfRemoving notifications');
+CheckEqual_DINT(HandlerB.NotificationCount, 1, 'HandlerB notifications');
+CheckEqual_DINT(HandlerC.NotificationCount, 1, 'HandlerC notifications');
+
+// Act 2
+Notification.Raise();
+
+// Assert 2: SelfRemoving is no longer notified, the others still are
+CheckEqual_DINT(SelfRemoving.NotificationCount, 1, 'SelfRemoving notified after removing itself');
+CheckEqual_DINT(HandlerB.NotificationCount, 2, 'HandlerB notifications after 2nd Raise');
+CheckEqual_DINT(HandlerC.NotificationCount, 2, 'HandlerC notifications after 2nd Raise');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{66aa12ed-0e12-4ca1-a7de-c228461b0aa1}" />
+    <Method Name="CleanUp" Id="{c0b37743-9fdb-41df-a047-fe99a66d62b9}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Notification.ClearNotificationHandlers();
+Notification.Args.Init(8); // size declared in T_Notification
+SelfRemoving.Reset();
+Drain(HandlerB);
+Drain(HandlerC);
+HandlerB.NotificationQueueingEnabled := FALSE; // default
+HandlerC.NotificationQueueingEnabled := FALSE;
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

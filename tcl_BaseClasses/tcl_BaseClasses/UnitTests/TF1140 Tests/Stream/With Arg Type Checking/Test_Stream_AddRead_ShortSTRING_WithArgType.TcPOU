@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Stream_AddRead_ShortSTRING_WithArgType" Id="{c3186fb1-df5a-4e9a-8a33-fa5ee96e62f8}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Add and read STRING(10) with arg type'}
+{attribute 'Category' := 'tcl_BaseClasses/Stream/With Arg Type Checking'}
+FUNCTION_BLOCK Test_Stream_AddRead_ShortSTRING_WithArgType EXTENDS T_TclTestBase
+VAR
+    Stream     : T_Stream(StreamLength := 2);
+    ArgType    : E_ArgTypeId := E_ArgTypeId.Type_STRING;
+    TestString : STRING(10)  := '0123456789';
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Stream.Init(2);
+
+// Act
+Stream.SetNextArgTypeId(ArgType);
+Stream.Add_STRING(TestString);
+Stream.SetReadPosition(0);
+
+// Assert
+CheckEqual_ArgType(Stream.GetNextArgTypeId(), ArgType, 'Stream.GetNextArgTypeId()');
+CheckEqual_STRING(Stream.Read_STRING(), TestString, 'Stream.Read_STRING()');
+
+// All the data written has been read. (StreamLength can be larger than the data, as the buffer grows by doubling.)
+CheckEqual_LINT(Stream.ReadPosition, Stream.WritePosition, 'Read position is not at the end of the data');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{a36f0d36-ae29-45d8-bfd6-3331cd99a72a}" />
+    <Method Name="CleanUp" Id="{61c6981e-94f5-4184-8b80-533a3f6c9567}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stream.Init(2); // initial size
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

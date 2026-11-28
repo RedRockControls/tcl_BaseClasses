@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_ResultAggregate_Aborted" Id="{679c54ef-5637-47fe-9cd6-d49a87eadafc}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Aggregate is Aborted when all results are aborted'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution Result Aggregate'}
+FUNCTION_BLOCK Test_ResultAggregate_Aborted EXTENDS T_TclTestBase
+VAR
+    ResultAggregate : T_ResultAggregate;
+    Execution1      : T_Execution;
+    Execution2      : T_Execution;
+    Execution3      : T_Execution;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution1.Clear();
+Execution2.Clear();
+Execution3.Clear();
+
+ResultAggregate.Clear();
+ResultAggregate.AddResult(Execution1);
+ResultAggregate.AddResult(Execution2);
+ResultAggregate.AddResult(Execution3);
+
+Check(NOT ResultAggregate.Aborted,
+      'ResultAggregate.Aborted is TRUE before any execution');
+
+// Act
+Execution1.Start();
+Execution1.SetBusy();
+Execution1.Abort();
+Execution1.SetAborted();
+
+Execution2.Start();
+Execution2.SetBusy();
+Execution2.Abort();
+Execution2.SetAborted();
+
+Execution3.Start();
+Execution3.SetBusy();
+Execution3.Abort();
+Execution3.SetAborted();
+
+// Assert
+Check(ResultAggregate.Aborted,
+      'ResultAggregate.Aborted is FALSE when all executions aborted');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{46abbb20-659a-4f53-8fbc-d352813b2fca}" />
+    <Method Name="CleanUp" Id="{87d9e68b-73b8-46df-b75a-aff6b21f63ad}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ResultAggregate.Clear();
+Execution1.Clear();
+Execution2.Clear();
+Execution3.Clear();
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

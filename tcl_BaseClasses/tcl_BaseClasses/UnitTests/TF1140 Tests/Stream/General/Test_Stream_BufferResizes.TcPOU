@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Stream_BufferResizes" Id="{66dbacc6-53eb-4bf9-a4c7-ea32e780d969}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Stream buffer grows to hold the data'}
+{attribute 'Category' := 'tcl_BaseClasses/Stream/General'}
+FUNCTION_BLOCK Test_Stream_BufferResizes EXTENDS T_TclTestBase
+VAR
+    Stream : T_Stream(StreamLength := 2);
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Stream.Init(2);
+
+// Act
+Stream.Add_INT(1234);
+Stream.Add_INT(1235);
+Stream.Add_INT(1236);
+Stream.Add_INT(1237);
+
+// Assert
+CheckEqual_LINT(Stream.WritePosition, 8, 'Stream.WritePosition');
+Check(Stream.StreamLength >= Stream.WritePosition, 'Stream.StreamLength is smaller than the data written');
+
+Stream.SetReadPosition(0);
+
+CheckEqual_LINT(Stream.Read_INT(), 1234, 'Stream.Read_INT()');
+CheckEqual_LINT(Stream.ReadPosition, 2, 'Stream.ReadPosition');
+CheckEqual_LINT(Stream.Read_INT(), 1235, 'Stream.Read_INT() 2nd value');
+CheckEqual_LINT(Stream.Read_INT(), 1236, 'Stream.Read_INT() 3rd value');
+CheckEqual_LINT(Stream.Read_INT(), 1237, 'Stream.Read_INT() 4th value');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{d6bc76e0-d180-4faf-aebf-f72ea923fac7}" />
+    <Method Name="CleanUp" Id="{c80a7097-6325-44d4-b9c9-93064b1c226a}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stream.Init(2); // initial size
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

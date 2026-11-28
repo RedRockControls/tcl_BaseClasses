@@ -82,7 +82,7 @@ VAR_INPUT
 END_VAR
 VAR
     NextHandler : I_NotificationHandler;
-    i           : UDINT;
+    Index       : UDINT;
 END_VAR
 ]]></Declaration>
       <Implementation>
@@ -90,8 +90,8 @@ END_VAR
     RETURN;
 END_IF
 
-FOR i := 0 TO _Count - 1 DO
-    NextHandler := GetHandler(i);
+FOR Index := 0 TO _Count - 1 DO
+    NextHandler := GetHandler(Index);
     IF NextHandler = HandlerToFind THEN
         HandlerInList := TRUE;
     END_IF
@@ -106,7 +106,7 @@ VAR_INPUT
 END_VAR
 VAR
     NextHandler         : I_NotificationHandler;
-    i                   : UDINT;
+    Index               : UDINT;
     RemovedHandlerIndex : UDINT;
     HandlerFound        : BOOL;
 	LastHandlerIndex : UDINT;
@@ -119,13 +119,13 @@ END_IF
 
 LastHandlerIndex := _Count - 1;
 
-FOR i := 0 TO LastHandlerIndex DO
+FOR Index := 0 TO LastHandlerIndex DO
     // Get next handler...
-    NextHandler := Items[i];
+    NextHandler := Items[Index];
 
     // See if it the handler to remove...
     IF NextHandler = HandlerToRemove THEN
-        RemovedHandlerIndex := i;
+        RemovedHandlerIndex := Index;
         HandlerFound        := TRUE;
     END_IF
 END_FOR
@@ -135,8 +135,8 @@ IF HandlerFound THEN
 
     IF RemovedHandlerIndex < LastHandlerIndex THEN
         // Shuffle remaining handlers...
-		FOR i := RemovedHandlerIndex TO LastHandlerIndex - 1 DO
-			Items[i] := Items[i + 1];
+		FOR Index := RemovedHandlerIndex TO LastHandlerIndex - 1 DO
+			Items[Index] := Items[Index + 1];
 		END_FOR
 		
     END_IF

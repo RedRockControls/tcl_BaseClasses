@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_NotificationHandler_MultipleNotificationsWithStringArgs" Id="{54b3ad6d-fb50-4dda-aef3-206c2f563ba8}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'With queueing, each notification keeps its own args'}
+{attribute 'Category' := 'tcl_BaseClasses/Notifications'}
+FUNCTION_BLOCK Test_NotificationHandler_MultipleNotificationsWithStringArgs EXTENDS T_NotificationTestBase
+VAR
+    Notification : T_Notification<5>;
+    Handler      : T_NotificationHandler;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Handler.NotificationQueueingEnabled := TRUE;
+Drain(Handler);
+Notification.ClearNotificationHandlers().AddNotificationHandler(Handler);
+Notification.Args.Init(8);
+
+// Act
+Notification.Args.Clear().Add_INT(1234).Add_STRING('String1');
+Notification.Raise();
+
+Notification.Args.Clear().Add_INT(5678).Add_STRING('String2');
+Notification.Raise();
+
+// Assert
+CheckEqual_DINT(Handler.NotificationCount, 2, 'NotificationCount after 2 raises');
+
+Check(Handler.IsRaised(), '1st IsRaised() returned FALSE');
+CheckEqual_DINT(Handler.NotificationCount, 1, 'NotificationCount after 1st IsRaised()');
+CheckEqual_LINT(Handler.Args.Read_INT(), 1234, '1st notification INT arg');
+CheckEqual_STRING(Handler.Args.Read_STRING(), 'String1', '1st notification STRING arg');
+
+Check(Handler.IsRaised(), '2nd IsRaised() returned FALSE');
+CheckEqual_DINT(Handler.NotificationCount, 0, 'NotificationCount after 2nd IsRaised()');
+CheckEqual_LINT(Handler.Args.Read_INT(), 5678, '2nd notification INT arg');
+CheckEqual_STRING(Handler.Args.Read_STRING(), 'String2', '2nd notification STRING arg');
+
+Check(NOT Handler.IsRaised(), 'IsRaised() still TRUE after all handled');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{3f1e527d-29e7-47db-b2b5-68d04803fcf3}" />
+    <Method Name="CleanUp" Id="{3734b2d6-995d-433a-a1ee-d1ef01a46102}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Notification.ClearNotificationHandlers();
+Notification.Args.Init(8); // size declared in T_Notification
+Drain(Handler);
+Handler.NotificationQueueingEnabled := FALSE; // default
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Stream_AddRead_BLOB_AfterByteIsAligned" Id="{c0985c5e-cbff-4c31-8946-f30167cb1dea}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Add and read a BLOB after a BYTE (alignment)'}
+{attribute 'Category' := 'tcl_BaseClasses/Stream/With Alignment Checks'}
+FUNCTION_BLOCK Test_Stream_AddRead_BLOB_AfterByteIsAligned EXTENDS T_TclTestBase
+VAR
+    Stream : T_Stream(StreamLength := 2);
+    Now    : TIMESTRUCT := (wDay    := 23,
+                            wMonth  := 12,
+                            wYear   := 1945,
+                            wHour   := 22,
+                            wMinute := 20,
+                            wSecond := 18);
+    NowFromStream : TIMESTRUCT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Stream.Init(2);
+MEMSET(ADR(NowFromStream), 0, SIZEOF(NowFromStream));
+
+// Act
+Stream.Add_BYTE(123); // a byte first, to test alignment
+Stream.Add_BLOB(Now);
+Stream.SetReadPosition(0);
+Stream.Read_BYTE();
+Stream.Read_BLOB(NowFromStream);
+
+// Assert
+Check(MEMCMP(ADR(Now), ADR(NowFromStream), SIZEOF(Now)) = 0, 'Blob read from the stream differs from the blob added');
+
+// All the data written has been read. (StreamLength can be larger than the data, as the buffer grows by doubling.)
+CheckEqual_LINT(Stream.ReadPosition, Stream.WritePosition, 'Read position is not at the end of the data');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{7b23d448-3bc2-4b35-b97f-2d1a01414c92}" />
+    <Method Name="CleanUp" Id="{19288f8e-72eb-4c3d-a18e-a44a08fa5d50}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stream.Init(2); // initial size
+MEMSET(ADR(NowFromStream), 0, SIZEOF(NowFromStream));
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,11 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
-  <POU Name="FB_Test_Notification_DuplicateHandlerNotifiedOnce" Id="{9327f5ad-f07b-4e95-b387-d4f9505d46f8}" SpecialFunc="None">
+  <POU Name="FB_Test_Notification_DuplicateHandlerNotifiedOnce" Id="{a84833c5-86f8-4b91-a45b-ed4fb1f585ae}" SpecialFunc="None">
     <Declaration><![CDATA[// Fault: AddNotificationHandler did not check for duplicates, so a handler added twice was notified twice per Raise.
-// The old Test_NotificationHandlerOnlyAddedOnce did not catch this because queueing was disabled.
 {attribute 'Name' := 'A handler added twice is notified once'}
 {attribute 'Category' := 'tcl_BaseClasses/Notifications'}
-FUNCTION_BLOCK FB_Test_Notification_DuplicateHandlerNotifiedOnce EXTENDS FB_NotificationTestBase
+FUNCTION_BLOCK FB_Test_Notification_DuplicateHandlerNotifiedOnce EXTENDS T_NotificationTestBase
 VAR
     Notification : T_Notification<5>;
     Handler      : T_NotificationHandler;
@@ -24,10 +23,24 @@ Notification.ClearNotificationHandlers()
 Notification.Raise();
 
 // Assert
-IF NOT CheckEqual_DINT(Handler.NotificationCount, 1, 'NotificationCount after one Raise') THEN RETURN; END_IF
+CheckEqual_DINT(Handler.NotificationCount, 1, 'NotificationCount after one Raise');
 
 Succeed();
 ]]></ST>
     </Implementation>
+    <Folder Name="Methods" Id="{dd63c993-3b7f-410f-9091-498fdd80691e}" />
+    <Method Name="CleanUp" Id="{01a4238b-c0be-4761-af57-c9a6caeedf2f}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Notification.ClearNotificationHandlers();
+Notification.Args.Init(8); // size declared in T_Notification
+Drain(Handler);
+Handler.NotificationQueueingEnabled := FALSE; // default
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

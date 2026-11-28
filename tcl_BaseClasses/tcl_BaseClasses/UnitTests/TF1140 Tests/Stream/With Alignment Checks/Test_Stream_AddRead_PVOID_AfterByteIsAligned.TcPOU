@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Stream_AddRead_PVOID_AfterByteIsAligned" Id="{a04f103d-c5e3-4bdf-b217-12a5696517f4}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Add and read PVOID after a BYTE (alignment)'}
+{attribute 'Category' := 'tcl_BaseClasses/Stream/With Alignment Checks'}
+FUNCTION_BLOCK Test_Stream_AddRead_PVOID_AfterByteIsAligned EXTENDS T_TclTestBase
+VAR
+    Stream : T_Stream(StreamLength := 2);
+    Target : INT; // its address is written to the stream
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Stream.Init(2);
+
+// Act
+Stream.Add_BYTE(123); // a byte first, to test alignment
+Stream.Add_PVOID(ADR(Target));
+Stream.SetReadPosition(0);
+Stream.Read_BYTE();
+
+// Assert
+Check(Stream.Read_PVOID() = ADR(Target), 'Stream.Read_PVOID() returned the wrong address');
+
+// All the data written has been read. (StreamLength can be larger than the data, as the buffer grows by doubling.)
+CheckEqual_LINT(Stream.ReadPosition, Stream.WritePosition, 'Read position is not at the end of the data');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{d247b567-3311-44ac-8768-ecf40ccc0d3d}" />
+    <Method Name="CleanUp" Id="{5f518926-44b2-4536-9817-5cfe24517cec}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stream.Init(2); // initial size
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

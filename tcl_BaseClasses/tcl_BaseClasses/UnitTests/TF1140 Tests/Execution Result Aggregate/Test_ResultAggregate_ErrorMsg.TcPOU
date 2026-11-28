@@ -1,0 +1,63 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_ResultAggregate_ErrorMsg" Id="{c0ce088b-1bce-40ec-ac49-1dfec48f3d3c}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Aggregate ErrorMsg is the error message of the result in error'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution Result Aggregate'}
+FUNCTION_BLOCK Test_ResultAggregate_ErrorMsg EXTENDS T_TclTestBase
+VAR
+    ResultAggregate : T_ResultAggregate;
+    Execution1      : T_Execution;
+    Execution2      : T_Execution;
+    Execution3      : T_Execution;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution1.Clear();
+Execution2.Clear();
+Execution3.Clear();
+
+ResultAggregate.Clear();
+ResultAggregate.AddResult(Execution1);
+ResultAggregate.AddResult(Execution2);
+ResultAggregate.AddResult(Execution3);
+
+// Act 1
+Execution1.Start();
+Execution1.SetBusy();
+Execution1.SetDone();
+
+Execution2.Start();
+Execution2.SetBusy();
+Execution2.SetDone();
+
+// Assert 1
+CheckEqual_STRING(ResultAggregate.ErrorMsg, '', 'ResultAggregate.ErrorMsg is not blank');
+
+// Act 2
+Execution3.Start();
+Execution3.SetBusy();
+Execution3.SetError('Expected Error Message');
+
+// Assert 2
+CheckEqual_STRING(ResultAggregate.ErrorMsg, 'Expected Error Message', 'ResultAggregate.ErrorMsg is incorrect');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{240ed41e-cc1e-4eec-9a98-ff5cf663a04f}" />
+    <Method Name="CleanUp" Id="{ddadc790-2905-4db8-88f8-c9958d6078f0}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ResultAggregate.Clear();
+Execution1.Clear();
+Execution2.Clear();
+Execution3.Clear();
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

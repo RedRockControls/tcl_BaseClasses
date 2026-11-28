@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_ResultAggregate_Busy" Id="{686b6eab-38e3-4c4d-8add-519bc709f865}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Aggregate is Busy when any result is busy'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution Result Aggregate'}
+FUNCTION_BLOCK FB_Test_ResultAggregate_Busy EXTENDS T_TclTestBase
+VAR
+    ResultAggregate : T_ResultAggregate;
+    Execution1      : T_Execution;
+    Execution2      : T_Execution;
+    Execution3      : T_Execution;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution1.Clear();
+Execution2.Clear();
+Execution3.Clear();
+
+ResultAggregate.Clear();
+ResultAggregate.AddResult(Execution1);
+ResultAggregate.AddResult(Execution2);
+ResultAggregate.AddResult(Execution3);
+
+Check(NOT ResultAggregate.Busy,
+      'ResultAggregate.Busy is TRUE before any execution');
+
+// Act
+Execution1.Start();
+Execution1.SetBusy();
+
+// Assert
+Check(ResultAggregate.Busy,
+      'ResultAggregate.Busy is FALSE while Execution1 is busy');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{23ccf20c-a2a6-4123-8b0e-8aac13616dd8}" />
+    <Method Name="CleanUp" Id="{f30a92b2-33bc-42d9-8a1e-d5fee662fff6}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ResultAggregate.Clear();
+Execution1.Clear();
+Execution2.Clear();
+Execution3.Clear();
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

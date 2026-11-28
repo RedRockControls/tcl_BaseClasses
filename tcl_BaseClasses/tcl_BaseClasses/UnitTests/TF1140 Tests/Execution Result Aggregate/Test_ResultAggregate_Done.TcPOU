@@ -1,0 +1,65 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_ResultAggregate_Done" Id="{764ed4c0-a00f-4bd9-af80-b82f9795678e}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Aggregate is Done only when all results are done'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution Result Aggregate'}
+FUNCTION_BLOCK Test_ResultAggregate_Done EXTENDS T_TclTestBase
+VAR
+    ResultAggregate : T_ResultAggregate;
+    Execution1      : T_Execution;
+    Execution2      : T_Execution;
+    Execution3      : T_Execution;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution1.Clear();
+Execution2.Clear();
+Execution3.Clear();
+
+ResultAggregate.Clear();
+ResultAggregate.AddResult(Execution1);
+ResultAggregate.AddResult(Execution2);
+ResultAggregate.AddResult(Execution3);
+
+// Act 1
+Execution1.Start();
+Execution1.SetBusy();
+Execution1.SetDone();
+
+Execution2.Start();
+Execution2.SetBusy();
+Execution2.SetDone();
+
+// Assert 1
+Check(NOT ResultAggregate.Done,
+      'ResultAggregate.Done is TRUE with Execution3 not done');
+
+// Act 2
+Execution3.Start();
+Execution3.SetBusy();
+Execution3.SetDone();
+
+// Assert 2
+Check(ResultAggregate.Done,
+      'ResultAggregate.Done is FALSE with all executions done');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{ea4b2e4e-c0d1-454d-a869-ebab9f34e427}" />
+    <Method Name="CleanUp" Id="{a4145789-1b7d-492b-a8c4-7f145da9bfe9}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ResultAggregate.Clear();
+Execution1.Clear();
+Execution2.Clear();
+Execution3.Clear();
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

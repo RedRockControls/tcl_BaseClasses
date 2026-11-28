@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Notification_HandlerReadingArgsDoesNotAffectOthers" Id="{c77a3694-75d4-4b6c-857d-ea8de7666184}" SpecialFunc="None">
+    <Declaration><![CDATA[// Fault: T_NotificationHandler copied the args from the read position of the publisher's stream, so if an
+// earlier handler had read the args, later handlers got shifted data (and the copy could over-read the buffer).
+{attribute 'Name' := 'A handler reading the args does not corrupt later handlers'}
+{attribute 'Category' := 'tcl_BaseClasses/Notifications'}
+FUNCTION_BLOCK Test_Notification_HandlerReadingArgsDoesNotAffectOthers EXTENDS T_NotificationTestBase
+VAR
+    Notification   : T_Notification<5>;
+    ReadingHandler : T_ArgsReadingHandler;
+    Handler        : T_NotificationHandler;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+ReadingHandler.Reset();
+Drain(Handler);
+Notification.ClearNotificationHandlers()
+    .AddNotificationHandler(ReadingHandler) // reads the args while being notified...
+    .AddNotificationHandler(Handler);       // ...which must not change what this handler receives
+
+// Act
+Notification.Args.Clear().Add_INT(1234).Add_INT(5678);
+Notification.Raise();
+
+// Assert
+CheckEqual_LINT(ReadingHandler.LastValue, 1234, 'Arg read by the first handler');
+Check(Handler.IsRaised(), 'IsRaised() returned FALSE');
+CheckEqual_LINT(Handler.Args.Read_INT(), 1234, '1st arg received by the second handler');
+CheckEqual_LINT(Handler.Args.Read_INT(), 5678, '2nd arg received by the second handler');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{924c31b3-cefc-42d7-86d4-18936848f886}" />
+    <Method Name="CleanUp" Id="{e69ddc54-2c07-4d53-bc8d-07a0eb49767e}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Notification.ClearNotificationHandlers();
+Notification.Args.Init(8); // size declared in T_Notification
+ReadingHandler.Reset();
+Drain(Handler);
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

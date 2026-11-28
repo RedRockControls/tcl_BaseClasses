@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Stream_AddRead_BYTE_WithArgType" Id="{fcfb56c6-3373-46b3-b027-0285d3091b2a}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Add and read BYTE with arg type'}
+{attribute 'Category' := 'tcl_BaseClasses/Stream/With Arg Type Checking'}
+FUNCTION_BLOCK Test_Stream_AddRead_BYTE_WithArgType EXTENDS T_TclTestBase
+VAR
+    Stream  : T_Stream(StreamLength := 2);
+    ArgType : E_ArgTypeId := E_ArgTypeId.Type_BYTE;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Stream.Init(2);
+
+// Act
+Stream.SetNextArgTypeId(ArgType);
+Stream.Add_BYTE(123);
+Stream.SetReadPosition(0);
+
+// Assert
+CheckEqual_ArgType(Stream.GetNextArgTypeId(), ArgType, 'Stream.GetNextArgTypeId()');
+CheckEqual_LINT(BYTE_TO_LINT(Stream.Read_BYTE()), 123, 'Stream.Read_BYTE()');
+
+// All the data written has been read. (StreamLength can be larger than the data, as the buffer grows by doubling.)
+CheckEqual_LINT(Stream.ReadPosition, Stream.WritePosition, 'Read position is not at the end of the data');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{09c6ca0b-92b6-453a-b87a-8df14f1c134f}" />
+    <Method Name="CleanUp" Id="{eb83854c-ad3e-4f3a-811e-db2c0767ee57}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stream.Init(2); // initial size
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

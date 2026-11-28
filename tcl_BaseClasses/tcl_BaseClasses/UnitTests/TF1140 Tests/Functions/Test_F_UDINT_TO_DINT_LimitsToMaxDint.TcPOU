@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_F_UDINT_TO_DINT_LimitsToMaxDint" Id="{82072404-873c-4dd7-a77e-e65ba4600d7a}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'F_UDINT_TO_DINT limits large values to the largest DINT'}
+{attribute 'Category' := 'tcl_BaseClasses/Functions'}
+FUNCTION_BLOCK Test_F_UDINT_TO_DINT_LimitsToMaxDint EXTENDS T_TclTestBase
+VAR
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CheckEqual_LINT(F_UDINT_TO_DINT(UDINT#2147483648), 2147483647, 'F_UDINT_TO_DINT(2147483648)'); // too big - limited to the largest DINT
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_NotificationHandler_SustainedLoadBoundedMemory" Id="{6766da9a-3659-4774-82b1-d20782ca80ae}" SpecialFunc="None">
+    <Declaration><![CDATA[// Fault: the handler only emptied its args buffer when every notification had been handled. If the queue
+// never empties, the buffer grows on every notification until router memory runs out.
+{attribute 'Name' := 'Queue buffer stays bounded under sustained load'}
+{attribute 'Category' := 'tcl_BaseClasses/Notifications'}
+FUNCTION_BLOCK Test_NotificationHandler_SustainedLoadBoundedMemory EXTENDS T_NotificationTestBase
+VAR
+    Notification : T_Notification<5>;
+    Handler      : T_NotificationHandler;
+    Iteration    : INT;
+    BufferLength : UDINT;
+END_VAR
+VAR CONSTANT
+    ITERATIONS        : INT   := 200;
+    MAX_BUFFER_LENGTH : UDINT := 256; // 3 queued notifications need ~24 bytes; the faulty code reached ~1600
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Handler.NotificationQueueingEnabled := TRUE;
+Drain(Handler);
+Notification.ClearNotificationHandlers().AddNotificationHandler(Handler);
+
+// Keep two notifications queued, so the handler's queue never becomes empty
+Notification.Args.Clear().Add_INT(0);
+Notification.Raise();
+Notification.Args.Clear().Add_INT(1);
+Notification.Raise();
+
+// Act: raise one and handle one, many times
+FOR Iteration := 2 TO ITERATIONS + 1 DO
+    Notification.Args.Clear().Add_INT(Iteration);
+    Notification.Raise();
+
+    Check(Handler.IsRaised(), 'IsRaised() returned FALSE during sustained load');
+    CheckEqual_LINT(Handler.Args.Read_INT(), Iteration - 2, 'Queued notification arg out of order');
+END_FOR
+
+// Assert: the internal args buffer has not grown with the number of notifications
+// (read-only access to an internal variable - TwinCAT allows this, static analysis rule SA0102 flags it)
+BufferLength := Handler.Args_LocalCopy.StreamLength;
+
+CheckEqual_DINT(Handler.NotificationCount, 2, 'Notifications still queued');
+Check(BufferLength <= MAX_BUFFER_LENGTH, CONCAT('Queue buffer grew without limit - length now ', UDINT_TO_STRING(BufferLength)));
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{62099f3e-5c02-425a-b312-9d6bbf4ad341}" />
+    <Method Name="CleanUp" Id="{82820c22-2d4e-4482-817d-ca74e4092569}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Notification.ClearNotificationHandlers();
+Notification.Args.Init(8); // size declared in T_Notification
+Drain(Handler);
+Handler.NotificationQueueingEnabled := FALSE; // default
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

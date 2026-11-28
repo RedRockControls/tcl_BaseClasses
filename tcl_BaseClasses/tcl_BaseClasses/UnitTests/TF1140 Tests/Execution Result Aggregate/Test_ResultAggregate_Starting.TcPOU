@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_ResultAggregate_Starting" Id="{2e19fb9d-9bd8-4af1-8fc1-a506057a6cf9}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Aggregate is Starting when any result is starting'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution Result Aggregate'}
+FUNCTION_BLOCK Test_ResultAggregate_Starting EXTENDS T_TclTestBase
+VAR
+    ResultAggregate : T_ResultAggregate;
+    Execution1      : T_Execution;
+    Execution2      : T_Execution;
+    Execution3      : T_Execution;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution1.Clear();
+Execution2.Clear();
+Execution3.Clear();
+
+ResultAggregate.Clear();
+ResultAggregate.AddResult(Execution1);
+ResultAggregate.AddResult(Execution2);
+ResultAggregate.AddResult(Execution3);
+
+Check(NOT ResultAggregate.Starting,
+      'ResultAggregate.Starting is TRUE before any execution');
+
+// Act
+Execution1.Start();
+
+// Assert
+Check(ResultAggregate.Starting,
+      'ResultAggregate.Starting is FALSE while Execution1 is starting');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{15d24818-9222-4417-9ccb-3c84d1ef55e0}" />
+    <Method Name="CleanUp" Id="{ecaa9fb7-a606-452d-a59e-a1d5bfb49005}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ResultAggregate.Clear();
+Execution1.Clear();
+Execution2.Clear();
+Execution3.Clear();
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Execution_WhenBusy_Abort_SelectsAborting" Id="{f587582e-c93e-4fad-a9bb-11fb12ac088b}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'When busy, Abort selects Aborting'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution'}
+FUNCTION_BLOCK Test_Execution_WhenBusy_Abort_SelectsAborting EXTENDS T_TclTestBase
+VAR
+    Execution : T_Execution;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution.Clear();
+
+// Act
+Execution.Start();
+Execution.SetBusy();
+Execution.Abort();
+
+// Assert
+Check(Execution.Aborting,
+      'Execution.Aborting is FALSE');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{d53064e2-c8b4-4a8f-8f8c-076db5f94ddf}" />
+    <Method Name="CleanUp" Id="{a489cb18-d9bd-4548-ab12-87512c950b1c}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Execution.Clear();
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,55 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_NotificationHandler_CountWithQueueingEnabled" Id="{6adb95c2-4b9d-4a2d-96d0-924bb51a2acb}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'With queueing, NotificationCount counts down as notifications are handled'}
+{attribute 'Category' := 'tcl_BaseClasses/Notifications'}
+FUNCTION_BLOCK FB_Test_NotificationHandler_CountWithQueueingEnabled EXTENDS T_NotificationTestBase
+VAR
+    Notification : T_Notification<5>;
+    Handler      : T_NotificationHandler;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Handler.NotificationQueueingEnabled := TRUE;
+Drain(Handler);
+Notification.ClearNotificationHandlers().AddNotificationHandler(Handler);
+
+// Act
+Notification.Raise();
+Notification.Raise();
+Notification.Raise();
+
+// Assert
+CheckEqual_DINT(Handler.NotificationCount, 3, 'NotificationCount after 3 raises');
+
+Check(Handler.IsRaised(), '1st IsRaised() returned FALSE');
+CheckEqual_DINT(Handler.NotificationCount, 2, 'NotificationCount after 1st IsRaised()');
+
+Check(Handler.IsRaised(), '2nd IsRaised() returned FALSE');
+CheckEqual_DINT(Handler.NotificationCount, 1, 'NotificationCount after 2nd IsRaised()');
+
+Check(Handler.IsRaised(), '3rd IsRaised() returned FALSE');
+CheckEqual_DINT(Handler.NotificationCount, 0, 'NotificationCount after 3rd IsRaised()');
+
+Check(NOT Handler.IsRaised(), 'IsRaised() still TRUE after all handled');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{5d457d10-5a1f-4f54-955c-07a39cf22800}" />
+    <Method Name="CleanUp" Id="{62e04b01-4daa-432a-a462-dbbb2ca402f6}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Notification.ClearNotificationHandlers();
+Notification.Args.Init(8); // size declared in T_Notification
+Drain(Handler);
+Handler.NotificationQueueingEnabled := FALSE; // default
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

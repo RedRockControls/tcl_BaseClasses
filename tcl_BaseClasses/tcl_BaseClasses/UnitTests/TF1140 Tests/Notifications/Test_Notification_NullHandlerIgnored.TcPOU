@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Notification_NullHandlerIgnored" Id="{9700a7d8-85dc-4dc2-a293-9cd4bc52b6bf}" SpecialFunc="None">
+    <Declaration><![CDATA[// Fault: AddNotificationHandler accepted a null interface, which used up a slot, so a real handler
+// added afterwards could be rejected as "max notifications exceeded".
+{attribute 'Name' := 'A null handler does not use up a slot'}
+{attribute 'Category' := 'tcl_BaseClasses/Notifications'}
+FUNCTION_BLOCK Test_Notification_NullHandlerIgnored EXTENDS T_NotificationTestBase
+VAR
+    Notification : T_Notification<1>; // room for exactly one handler
+    Handler      : T_NotificationHandler;
+    NullHandler  : I_NotificationHandler; // = 0
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Handler.NotificationQueueingEnabled := TRUE;
+Drain(Handler);
+
+Notification.ClearNotificationHandlers()
+    .AddNotificationHandler(NullHandler)
+    .AddNotificationHandler(Handler);
+
+// Act
+Notification.Raise();
+
+// Assert
+CheckEqual_DINT(Handler.NotificationCount, 1, 'Real handler notifications');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{86ec2793-35b7-4fb5-98c7-cedcf49d9959}" />
+    <Method Name="CleanUp" Id="{7cbb7e8e-ff81-4e1e-a70f-1c30eed37ca9}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Notification.ClearNotificationHandlers();
+Notification.Args.Init(8); // size declared in T_Notification
+Drain(Handler);
+Handler.NotificationQueueingEnabled := FALSE; // default
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

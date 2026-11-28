@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Stream_AddRead_BLOB_WithArgType" Id="{4f21deeb-3fa7-43b5-8a93-1c1917966131}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Add and read a BLOB with arg type'}
+{attribute 'Category' := 'tcl_BaseClasses/Stream/With Arg Type Checking'}
+FUNCTION_BLOCK Test_Stream_AddRead_BLOB_WithArgType EXTENDS T_TclTestBase
+VAR
+    Stream  : T_Stream(StreamLength := 2);
+    ArgType : E_ArgTypeId := E_ArgTypeId.Type_Blob;
+    Now     : TIMESTRUCT  := (wDay    := 23,
+                              wMonth  := 12,
+                              wYear   := 1945,
+                              wHour   := 22,
+                              wMinute := 20,
+                              wSecond := 18);
+    NowFromStream : TIMESTRUCT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Stream.Init(2);
+MEMSET(ADR(NowFromStream), 0, SIZEOF(NowFromStream));
+
+// Act
+Stream.SetNextArgTypeId(ArgType);
+Stream.Add_BLOB(Now);
+Stream.SetReadPosition(0);
+
+// Assert
+CheckEqual_ArgType(Stream.GetNextArgTypeId(), ArgType, 'Stream.GetNextArgTypeId()');
+Stream.Read_BLOB(NowFromStream);
+Check(MEMCMP(ADR(Now), ADR(NowFromStream), SIZEOF(Now)) = 0, 'Blob read from the stream differs from the blob added');
+
+// All the data written has been read. (StreamLength can be larger than the data, as the buffer grows by doubling.)
+CheckEqual_LINT(Stream.ReadPosition, Stream.WritePosition, 'Read position is not at the end of the data');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{bf8d6cbe-bd26-4918-9fe2-13a77199a296}" />
+    <Method Name="CleanUp" Id="{891b9b8e-1b2d-4786-a5a1-3073d4912ab2}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stream.Init(2); // initial size
+MEMSET(ADR(NowFromStream), 0, SIZEOF(NowFromStream));
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

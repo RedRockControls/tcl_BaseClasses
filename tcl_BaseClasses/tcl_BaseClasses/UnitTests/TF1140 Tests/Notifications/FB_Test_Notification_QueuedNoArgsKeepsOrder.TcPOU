@@ -1,11 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
-  <POU Name="FB_Test_Notification_QueuedNoArgsKeepsOrder" Id="{e79c4f0d-fda9-4d65-9206-a9ecd9744223}" SpecialFunc="None">
+  <POU Name="FB_Test_Notification_QueuedNoArgsKeepsOrder" Id="{ce6d2979-8470-40b1-abb6-d2da276b1930}" SpecialFunc="None">
     <Declaration><![CDATA[// Fault: with queueing enabled, a notification without args stored no length header, so later
 // notifications were handed the wrong args (and the last read beyond the data written).
 {attribute 'Name' := 'Queued notifications without args keep args in order'}
 {attribute 'Category' := 'tcl_BaseClasses/Notifications'}
-FUNCTION_BLOCK FB_Test_Notification_QueuedNoArgsKeepsOrder EXTENDS FB_NotificationTestBase
+FUNCTION_BLOCK FB_Test_Notification_QueuedNoArgsKeepsOrder EXTENDS T_NotificationTestBase
 VAR
     Notification : T_Notification<5>;
     Handler      : T_NotificationHandler;
@@ -27,19 +27,37 @@ Notification.Args.Clear().Add_INT(3);
 Notification.Raise();
 
 // Assert: each notification is handled with its own args
-IF NOT Check(Handler.IsRaised(), '1st IsRaised() returned FALSE') THEN RETURN; END_IF
-IF NOT CheckEqual_DINT(Handler.Args.Read_INT(), 1, '1st notification arg') THEN RETURN; END_IF
+Check(Handler.IsRaised(), '1st IsRaised() returned FALSE');
+CheckEqual_LINT(Handler.Args.Read_INT(), 1, '1st notification arg');
 
-IF NOT Check(Handler.IsRaised(), '2nd IsRaised() returned FALSE') THEN RETURN; END_IF
-IF NOT CheckEqual_DINT(UDINT_TO_DINT(Handler.Args.WritePosition), 0, '2nd notification (no args) byte count') THEN RETURN; END_IF
+Check(Handler.IsRaised(), '2nd IsRaised() returned FALSE');
 
-IF NOT Check(Handler.IsRaised(), '3rd IsRaised() returned FALSE') THEN RETURN; END_IF
-IF NOT CheckEqual_DINT(Handler.Args.Read_INT(), 3, '3rd notification arg') THEN RETURN; END_IF
+// Stop here if the queue is out of step: handling the next notification could then copy a garbage byte count
+IF NOT CheckEqual_LINT(Handler.Args.WritePosition, 0, '2nd notification (no args) byte count') THEN
+    RETURN;
+END_IF
 
-IF NOT Check(NOT Handler.IsRaised(), 'IsRaised() still TRUE after all notifications handled') THEN RETURN; END_IF
+Check(Handler.IsRaised(), '3rd IsRaised() returned FALSE');
+CheckEqual_LINT(Handler.Args.Read_INT(), 3, '3rd notification arg');
+
+Check(NOT Handler.IsRaised(), 'IsRaised() still TRUE after all notifications handled');
 
 Succeed();
 ]]></ST>
     </Implementation>
+    <Folder Name="Methods" Id="{c5f250d5-f70a-4d75-917b-8a55338ef7ea}" />
+    <Method Name="CleanUp" Id="{b93d76ac-b7f5-4c65-b3e3-bcd16b168b36}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Notification.ClearNotificationHandlers();
+Notification.Args.Init(8); // size declared in T_Notification
+Drain(Handler);
+Handler.NotificationQueueingEnabled := FALSE; // default
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

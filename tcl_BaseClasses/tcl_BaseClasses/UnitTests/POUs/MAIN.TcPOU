@@ -2,72 +2,8 @@
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="MAIN" Id="{44005d96-5425-4ff5-9844-0eaf592c14f6}" SpecialFunc="None">
     <Declaration><![CDATA[PROGRAM MAIN
+// The TF1140 test case instances are declared in the UnitTests GVL.
 VAR
-    // TF1140 test cases - run them from the TwinCAT Test Framework client.
-    // Each instance registers itself; F_CallTestController() runs the selected tests.
-    fb_Test_AggregateResult_Aborted                            : FB_Test_AggregateResult_Aborted;
-    fb_Test_AggregateResult_Aborting                           : FB_Test_AggregateResult_Aborting;
-    fb_Test_AggregateResult_Busy                               : FB_Test_AggregateResult_Busy;
-    fb_Test_AggregateResult_Done                               : FB_Test_AggregateResult_Done;
-    fb_Test_AggregateResult_Error                              : FB_Test_AggregateResult_Error;
-    fb_Test_AggregateResult_ErrorMsg                           : FB_Test_AggregateResult_ErrorMsg;
-    fb_Test_AggregateResult_Ready                              : FB_Test_AggregateResult_Ready;
-    fb_Test_AggregateResult_Starting                           : FB_Test_AggregateResult_Starting;
-    fb_Test_ErrorIdToString                                    : FB_Test_ErrorIdToString;
-    fb_Test_F_DINT_TO_UDINT_Conversion                         : FB_Test_F_DINT_TO_UDINT_Conversion;
-    fb_Test_F_Equals                                           : FB_Test_F_Equals;
-    fb_Test_F_NotEqual                                         : FB_Test_F_NotEqual;
-    fb_Test_F_UDINT_TO_DINT_Conversion                         : FB_Test_F_UDINT_TO_DINT_Conversion;
-    fb_Test_MultipleNotificationsWithStringArgs                : FB_Test_MultipleNotificationsWithStringArgs;
-    fb_Test_NotificationCountWithQueueingEnabled               : FB_Test_NotificationCountWithQueueingEnabled;
-    fb_Test_NotificationHandler_QueueCappedAtMax               : FB_Test_NotificationHandler_QueueCappedAtMax;
-    fb_Test_NotificationHandler_SustainedLoadBoundedMemory     : FB_Test_NotificationHandler_SustainedLoadBoundedMemory;
-    fb_Test_NotificationHandler_UnqueuedKeepsLatestArgs        : FB_Test_NotificationHandler_UnqueuedKeepsLatestArgs;
-    fb_Test_NotificationNoArgs                                 : FB_Test_NotificationNoArgs;
-    fb_Test_NotificationWithLrealArg                           : FB_Test_NotificationWithLrealArg;
-    fb_Test_NotificationWithStringArg                          : FB_Test_NotificationWithStringArg;
-    fb_Test_Notification_DuplicateHandlerNotifiedOnce          : FB_Test_Notification_DuplicateHandlerNotifiedOnce;
-    fb_Test_Notification_HandlerReadingArgsDoesNotAffectOthers : FB_Test_Notification_HandlerReadingArgsDoesNotAffectOthers;
-    fb_Test_Notification_HandlerRemovedDuringRaise             : FB_Test_Notification_HandlerRemovedDuringRaise;
-    fb_Test_Notification_NullHandlerIgnored                    : FB_Test_Notification_NullHandlerIgnored;
-    fb_Test_Notification_QueuedNoArgsKeepsOrder                : FB_Test_Notification_QueuedNoArgsKeepsOrder;
-    fb_Test_TExecutionWhenBusy_Abort_SelectsAborting           : FB_Test_TExecutionWhenBusy_Abort_SelectsAborting;
-    fb_Test_TExecutionWhenBusy_SetDone_SetsDone                : FB_Test_TExecutionWhenBusy_SetDone_SetsDone;
-    fb_Test_TExecutionWhenReady_Start_SelectsStarting          : FB_Test_TExecutionWhenReady_Start_SelectsStarting;
-    fb_Test_TExecution_SetErrorHandlesString_ErrorId           : FB_Test_TExecution_SetErrorHandlesString_ErrorId;
-    fb_Test_TLogger_LogCritical                                : FB_Test_TLogger_LogCritical;
-    fb_Test_TLogger_LogDebug                                   : FB_Test_TLogger_LogDebug;
-    fb_Test_TLogger_LogError                                   : FB_Test_TLogger_LogError;
-    fb_Test_TLogger_LogInfo                                    : FB_Test_TLogger_LogInfo;
-    fb_Test_TLogger_LogWarning                                 : FB_Test_TLogger_LogWarning;
-    fb_Test_TStreamAddReadArgType                              : FB_Test_TStreamAddReadArgType;
-    fb_Test_TStreamAddReadArgType_CheckAlignment               : FB_Test_TStreamAddReadArgType_CheckAlignment;
-    fb_Test_TStreamAdd_Read_BLOB                               : FB_Test_TStreamAdd_Read_BLOB;
-    fb_Test_TStreamAdd_Read_BLOB_CheckAlignment                : FB_Test_TStreamAdd_Read_BLOB_CheckAlignment;
-    fb_Test_TStreamAdd_Read_BOOL                               : FB_Test_TStreamAdd_Read_BOOL;
-    fb_Test_TStreamAdd_Read_BYTE                               : FB_Test_TStreamAdd_Read_BYTE;
-    fb_Test_TStreamAdd_Read_DINT                               : FB_Test_TStreamAdd_Read_DINT;
-    fb_Test_TStreamAdd_Read_DINT_CheckAlignment                : FB_Test_TStreamAdd_Read_DINT_CheckAlignment;
-    fb_Test_TStreamAdd_Read_INT                                : FB_Test_TStreamAdd_Read_INT;
-    fb_Test_TStreamAdd_Read_INT_CheckAlignment                 : FB_Test_TStreamAdd_Read_INT_CheckAlignment;
-    fb_Test_TStreamAdd_Read_LINT                               : FB_Test_TStreamAdd_Read_LINT;
-    fb_Test_TStreamAdd_Read_LINT_CheckAlignment                : FB_Test_TStreamAdd_Read_LINT_CheckAlignment;
-    fb_Test_TStreamAdd_Read_LREAL                              : FB_Test_TStreamAdd_Read_LREAL;
-    fb_Test_TStreamAdd_Read_LREAL_CheckAlignment               : FB_Test_TStreamAdd_Read_LREAL_CheckAlignment;
-    fb_Test_TStreamAdd_Read_PVOID                              : FB_Test_TStreamAdd_Read_PVOID;
-    fb_Test_TStreamAdd_Read_PVOID_CheckAlignment               : FB_Test_TStreamAdd_Read_PVOID_CheckAlignment;
-    fb_Test_TStreamAdd_Read_REAL                               : FB_Test_TStreamAdd_Read_REAL;
-    fb_Test_TStreamAdd_Read_REAL_CheckAlignment                : FB_Test_TStreamAdd_Read_REAL_CheckAlignment;
-    fb_Test_TStreamAdd_Read_STRING                             : FB_Test_TStreamAdd_Read_STRING;
-    fb_Test_TStreamAdd_Read_Short_STRING                       : FB_Test_TStreamAdd_Read_Short_STRING;
-    fb_Test_TStreamAdd_Read_T_MaxString                        : FB_Test_TStreamAdd_Read_T_MaxString;
-    fb_Test_TStreamAdd_Read_UDINT                              : FB_Test_TStreamAdd_Read_UDINT;
-    fb_Test_TStreamAdd_Read_UDINT_CheckAlignment               : FB_Test_TStreamAdd_Read_UDINT_CheckAlignment;
-    fb_Test_TStreamAdd_Read_UINT                               : FB_Test_TStreamAdd_Read_UINT;
-    fb_Test_TStreamAdd_Read_UINT_CheckAlignment                : FB_Test_TStreamAdd_Read_UINT_CheckAlignment;
-    fb_Test_TStreamAdd_Read_ULINT                              : FB_Test_TStreamAdd_Read_ULINT;
-    fb_Test_TStreamAdd_Read_ULINT_CheckAlignment               : FB_Test_TStreamAdd_Read_ULINT_CheckAlignment;
-    fb_Test_TStreamBufferResizes                               : FB_Test_TStreamBufferResizes;
 END_VAR
 ]]></Declaration>
     <Implementation>

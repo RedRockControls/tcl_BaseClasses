@@ -11,6 +11,8 @@ VAR
     QueueingEnabled                     : BOOL;         // if required, set via variable initialisation in instance declaration
     RisingEdge_CriticalSectionInitError : T_RisingEdge; // Sometimes on online change we get CriticalSection.hrInit <> S_OK, so we need to log 1 error message (not every scan!)
     RisingEdge_QueueFull                : T_RisingEdge; // Log 1 warning when notifications start being dropped (only used in the raising task)
+END_VAR
+VAR CONSTANT
     MAX_UNHANDLED_NOTIFICATIONS         : DINT := 10;
 END_VAR
 ]]></Declaration>

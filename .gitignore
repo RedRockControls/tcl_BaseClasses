@@ -52,3 +52,5 @@ tchmipublish.journal.json
 *.~u
 tcl_BaseClasses/tcl_BaseClasses/_backup_2026-11-27_notification_fixes
 tcl_BaseClasses/tcl_BaseClasses/_backup_2026-11-27_tf1140_conversion
+tcl_BaseClasses/tcl_BaseClasses/_backup_2026-11-28_naming_refactor
+tcl_BaseClasses/tcl_BaseClasses/_backup_2026-11-28_test_prefix

@@ -1,0 +1,74 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <GVL Name="UnitTests" Id="{d01a5583-66b5-488f-a253-5cea2ed1c93b}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+// TF1140 test case instances - run them from the TwinCAT Test Framework client.
+// Each instance registers itself with the framework; MAIN calls F_CallTestController() every cycle.
+VAR_GLOBAL
+    Test_Execution_SetError_StoresErrorMsg                       : Test_Execution_SetError_StoresErrorMsg;
+    Test_Execution_WhenBusy_Abort_SelectsAborting                : Test_Execution_WhenBusy_Abort_SelectsAborting;
+    Test_Execution_WhenBusy_SetDone_SetsDone                     : Test_Execution_WhenBusy_SetDone_SetsDone;
+    Test_Execution_WhenReady_Start_SelectsStarting               : Test_Execution_WhenReady_Start_SelectsStarting;
+    Test_F_DINT_TO_UDINT_LimitsNegativeToZero                    : Test_F_DINT_TO_UDINT_LimitsNegativeToZero;
+    Test_F_Equals_WithinTolerance                                : Test_F_Equals_WithinTolerance;
+    Test_F_ErrorIdToString_FormatsErrorIds                       : Test_F_ErrorIdToString_FormatsErrorIds;
+    Test_F_NotEqual_OutsideTolerance                             : Test_F_NotEqual_OutsideTolerance;
+    Test_F_UDINT_TO_DINT_LimitsToMaxDint                         : Test_F_UDINT_TO_DINT_LimitsToMaxDint;
+    Test_Logger_LogCritical_SendsMessages                        : Test_Logger_LogCritical_SendsMessages;
+    Test_Logger_LogDebug_SendsMessages                           : Test_Logger_LogDebug_SendsMessages;
+    Test_Logger_LogError_SendsMessages                           : Test_Logger_LogError_SendsMessages;
+    Test_Logger_LogInfo_SendsMessages                            : Test_Logger_LogInfo_SendsMessages;
+    Test_Logger_LogWarning_SendsMessages                         : Test_Logger_LogWarning_SendsMessages;
+    Test_NotificationHandler_CountWithQueueingEnabled            : Test_NotificationHandler_CountWithQueueingEnabled;
+    Test_NotificationHandler_MultipleNotificationsWithStringArgs : Test_NotificationHandler_MultipleNotificationsWithStringArgs;
+    Test_NotificationHandler_QueueCappedAtMax                    : Test_NotificationHandler_QueueCappedAtMax;
+    Test_NotificationHandler_SustainedLoadBoundedMemory          : Test_NotificationHandler_SustainedLoadBoundedMemory;
+    Test_NotificationHandler_UnqueuedKeepsLatestArgs             : Test_NotificationHandler_UnqueuedKeepsLatestArgs;
+    Test_Notification_DuplicateHandlerNotifiedOnce               : Test_Notification_DuplicateHandlerNotifiedOnce;
+    Test_Notification_HandlerReadingArgsDoesNotAffectOthers      : Test_Notification_HandlerReadingArgsDoesNotAffectOthers;
+    Test_Notification_HandlerRemovedDuringRaise                  : Test_Notification_HandlerRemovedDuringRaise;
+    Test_Notification_NoArgs                                     : Test_Notification_NoArgs;
+    Test_Notification_NullHandlerIgnored                         : Test_Notification_NullHandlerIgnored;
+    Test_Notification_QueuedNoArgsKeepsOrder                     : Test_Notification_QueuedNoArgsKeepsOrder;
+    Test_Notification_WithLrealArg                               : Test_Notification_WithLrealArg;
+    Test_Notification_WithStringArg                              : Test_Notification_WithStringArg;
+    Test_ResultAggregate_Aborted                                 : Test_ResultAggregate_Aborted;
+    Test_ResultAggregate_Aborting                                : Test_ResultAggregate_Aborting;
+    Test_ResultAggregate_Busy                                    : Test_ResultAggregate_Busy;
+    Test_ResultAggregate_Done                                    : Test_ResultAggregate_Done;
+    Test_ResultAggregate_Error                                   : Test_ResultAggregate_Error;
+    Test_ResultAggregate_ErrorMsg                                : Test_ResultAggregate_ErrorMsg;
+    Test_ResultAggregate_Ready                                   : Test_ResultAggregate_Ready;
+    Test_ResultAggregate_Starting                                : Test_ResultAggregate_Starting;
+    Test_Stream_AddRead_ArgTypeId                                : Test_Stream_AddRead_ArgTypeId;
+    Test_Stream_AddRead_ArgTypeId_AfterByteIsAligned             : Test_Stream_AddRead_ArgTypeId_AfterByteIsAligned;
+    Test_Stream_AddRead_BLOB_AfterByteIsAligned                  : Test_Stream_AddRead_BLOB_AfterByteIsAligned;
+    Test_Stream_AddRead_BLOB_WithArgType                         : Test_Stream_AddRead_BLOB_WithArgType;
+    Test_Stream_AddRead_BOOL_WithArgType                         : Test_Stream_AddRead_BOOL_WithArgType;
+    Test_Stream_AddRead_BYTE_WithArgType                         : Test_Stream_AddRead_BYTE_WithArgType;
+    Test_Stream_AddRead_DINT_AfterByteIsAligned                  : Test_Stream_AddRead_DINT_AfterByteIsAligned;
+    Test_Stream_AddRead_DINT_WithArgType                         : Test_Stream_AddRead_DINT_WithArgType;
+    Test_Stream_AddRead_INT_AfterByteIsAligned                   : Test_Stream_AddRead_INT_AfterByteIsAligned;
+    Test_Stream_AddRead_INT_WithArgType                          : Test_Stream_AddRead_INT_WithArgType;
+    Test_Stream_AddRead_LINT_AfterByteIsAligned                  : Test_Stream_AddRead_LINT_AfterByteIsAligned;
+    Test_Stream_AddRead_LINT_WithArgType                         : Test_Stream_AddRead_LINT_WithArgType;
+    Test_Stream_AddRead_LREAL_AfterByteIsAligned                 : Test_Stream_AddRead_LREAL_AfterByteIsAligned;
+    Test_Stream_AddRead_LREAL_WithArgType                        : Test_Stream_AddRead_LREAL_WithArgType;
+    Test_Stream_AddRead_PVOID_AfterByteIsAligned                 : Test_Stream_AddRead_PVOID_AfterByteIsAligned;
+    Test_Stream_AddRead_PVOID_WithArgType                        : Test_Stream_AddRead_PVOID_WithArgType;
+    Test_Stream_AddRead_REAL_AfterByteIsAligned                  : Test_Stream_AddRead_REAL_AfterByteIsAligned;
+    Test_Stream_AddRead_REAL_WithArgType                         : Test_Stream_AddRead_REAL_WithArgType;
+    Test_Stream_AddRead_STRING_WithArgType                       : Test_Stream_AddRead_STRING_WithArgType;
+    Test_Stream_AddRead_ShortSTRING_WithArgType                  : Test_Stream_AddRead_ShortSTRING_WithArgType;
+    Test_Stream_AddRead_T_MaxString_WithArgType                  : Test_Stream_AddRead_T_MaxString_WithArgType;
+    Test_Stream_AddRead_UDINT_AfterByteIsAligned                 : Test_Stream_AddRead_UDINT_AfterByteIsAligned;
+    Test_Stream_AddRead_UDINT_WithArgType                        : Test_Stream_AddRead_UDINT_WithArgType;
+    Test_Stream_AddRead_UINT_AfterByteIsAligned                  : Test_Stream_AddRead_UINT_AfterByteIsAligned;
+    Test_Stream_AddRead_UINT_WithArgType                         : Test_Stream_AddRead_UINT_WithArgType;
+    Test_Stream_AddRead_ULINT_AfterByteIsAligned                 : Test_Stream_AddRead_ULINT_AfterByteIsAligned;
+    Test_Stream_AddRead_ULINT_WithArgType                        : Test_Stream_AddRead_ULINT_WithArgType;
+    Test_Stream_BufferResizes                                    : Test_Stream_BufferResizes;
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

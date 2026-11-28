@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Execution_WhenReady_Start_SelectsStarting" Id="{44f07ef7-959b-4801-a915-78a7105a7b54}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'When ready, Start selects Starting'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution'}
+FUNCTION_BLOCK Test_Execution_WhenReady_Start_SelectsStarting EXTENDS T_TclTestBase
+VAR
+    Execution : T_Execution;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution.Clear();
+
+// Act
+Execution.Start();
+
+// Assert
+Check(Execution.Starting,
+      'Execution.Starting is FALSE');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{47874271-17f7-455f-93d9-9eef56f01f05}" />
+    <Method Name="CleanUp" Id="{2da29e70-e3e2-41a0-ba05-1457e5dcb75b}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Execution.Clear();
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

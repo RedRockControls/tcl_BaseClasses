@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Stream_AddRead_REAL_AfterByteIsAligned" Id="{1cfd6003-d34c-44b5-9c20-614bc351aa28}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Add and read REAL after a BYTE (alignment)'}
+{attribute 'Category' := 'tcl_BaseClasses/Stream/With Alignment Checks'}
+FUNCTION_BLOCK Test_Stream_AddRead_REAL_AfterByteIsAligned EXTENDS T_TclTestBase
+VAR
+    Stream : T_Stream(StreamLength := 2);
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Stream.Init(2);
+
+// Act
+Stream.Add_BYTE(123); // a byte first, to test alignment
+Stream.Add_REAL(1.234567);
+Stream.SetReadPosition(0);
+Stream.Read_BYTE();
+
+// Assert
+CheckNear_LREAL(Stream.Read_REAL(), 1.234567, 0.000001, 'Stream.Read_REAL()');
+
+// All the data written has been read. (StreamLength can be larger than the data, as the buffer grows by doubling.)
+CheckEqual_LINT(Stream.ReadPosition, Stream.WritePosition, 'Read position is not at the end of the data');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{c44df38f-2b6b-420c-b988-c5c0c5aff26a}" />
+    <Method Name="CleanUp" Id="{aa0a3da5-57c6-4e72-a8fc-705ca89b08bc}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stream.Init(2); // initial size
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

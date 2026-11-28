@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Notification_WithLrealArg" Id="{2779fc06-03cd-420d-b013-648f78308374}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Notification passes an LREAL arg'}
+{attribute 'Category' := 'tcl_BaseClasses/Notifications'}
+FUNCTION_BLOCK Test_Notification_WithLrealArg EXTENDS T_NotificationTestBase
+VAR
+    Notification : T_Notification<5>;
+    Handler      : T_NotificationHandler;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Handler.NotificationQueueingEnabled := FALSE;
+Drain(Handler);
+Notification.ClearNotificationHandlers().AddNotificationHandler(Handler);
+Notification.Args.Init(16);
+
+// Act
+Notification.Args.Clear().Add_LREAL(1.2345);
+Notification.Raise();
+
+// Assert
+Check(Handler.IsRaised(), 'IsRaised() returned FALSE');
+CheckNear_LREAL(Handler.Args.Read_LREAL(), 1.2345, 0.0001, 'LREAL arg');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{a66c5b83-e919-40cc-82bb-3730d7bab7b9}" />
+    <Method Name="CleanUp" Id="{29af8ab0-b6fe-4024-81fb-31fd1c5f83b5}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Notification.ClearNotificationHandlers();
+Notification.Args.Init(8); // size declared in T_Notification
+Drain(Handler);
+Handler.NotificationQueueingEnabled := FALSE; // default
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

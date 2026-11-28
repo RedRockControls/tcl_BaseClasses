@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Notification_WithStringArg" Id="{47b76fb0-d701-4bb8-a099-0a48e3c62438}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Notification passes a long STRING arg'}
+{attribute 'Category' := 'tcl_BaseClasses/Notifications'}
+FUNCTION_BLOCK Test_Notification_WithStringArg EXTENDS T_NotificationTestBase
+VAR
+    Notification : T_Notification<5>;
+    Handler      : T_NotificationHandler;
+    TestString   : T_MaxString := 'Big long string passed to the notification handler for later use';
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Handler.NotificationQueueingEnabled := FALSE;
+Drain(Handler);
+Notification.ClearNotificationHandlers().AddNotificationHandler(Handler);
+Notification.Args.Init(256);
+
+// Act
+Notification.Args.Clear().Add_STRING(TestString);
+Notification.Raise();
+
+// Assert
+Check(Handler.IsRaised(), 'IsRaised() returned FALSE');
+CheckEqual_STRING(Handler.Args.Read_STRING(), TestString, 'STRING arg');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{ceec428f-4b49-4a92-8870-f4e27b79a819}" />
+    <Method Name="CleanUp" Id="{324ada0d-e212-4977-8abb-58960e836cc7}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Notification.ClearNotificationHandlers();
+Notification.Args.Init(8); // size declared in T_Notification
+Drain(Handler);
+Handler.NotificationQueueingEnabled := FALSE; // default
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

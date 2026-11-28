@@ -1,0 +1,84 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="T_SelfRemovingHandler" Id="{a04f3b15-e6e9-4942-868d-5b1d8fbea733}" SpecialFunc="None">
+    <Declaration><![CDATA[// Test helper: a handler that unsubscribes itself the first time it is notified
+FUNCTION_BLOCK T_SelfRemovingHandler IMPLEMENTS I_NotificationHandler
+VAR
+    _NotificationCount     : DINT;
+    SubscribedNotification : I_Notification;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{ac9ea81a-a005-49be-9a08-5f1077c67343}" />
+    <Folder Name="Properties" Id="{f35afb43-8339-414b-8815-b87dc27a1194}" />
+    <Property Name="Args" Id="{a5db2918-14f8-4b27-8a2c-7cc7e6367c72}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY Args : I_StreamReader
+]]></Declaration>
+      <Get Name="Get" Id="{25da0197-e6a9-46d8-9f04-672cd1d9293d}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Args := 0; // not used by these tests
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="NotificationCount" Id="{d813bad4-ae7e-4b32-a05c-6ead1d4b2a12}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY NotificationCount : DINT
+]]></Declaration>
+      <Get Name="Get" Id="{501bd49e-cac4-4091-9aff-9b89abee87a0}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[NotificationCount := _NotificationCount;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="RaiseNotification" Id="{d7c97132-00d7-4a01-9bd4-955a8e025eaf}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD RaiseNotification
+VAR_INPUT
+    NotificationArgs : I_StreamReader;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_NotificationCount := _NotificationCount + 1;
+
+IF SubscribedNotification <> 0 THEN
+    SubscribedNotification.RemoveNotificationHandler(Handler := THIS^); // modifies the handler list while it is being iterated
+    SubscribedNotification := 0;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{4388a64f-882c-4533-ade8-2ae2cd498f55}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Reset // forgets the notification (does not unsubscribe) and resets the count
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_NotificationCount     := 0;
+SubscribedNotification := 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Subscribe" Id="{1928bbe5-c7b8-482d-89f0-1d15494021f2}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Subscribe // resets the count and adds this handler to the notification
+VAR_INPUT
+    Notification : I_Notification;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Reset();
+SubscribedNotification := Notification;
+
+IF Notification <> 0 THEN
+    Notification.AddNotificationHandler(Handler := THIS^);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

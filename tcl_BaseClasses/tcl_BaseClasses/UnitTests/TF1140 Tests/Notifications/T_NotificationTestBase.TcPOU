@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="T_NotificationTestBase" Id="{c66b4deb-3a14-423c-9dd4-a1be841f3c1c}" SpecialFunc="None">
+    <Declaration><![CDATA[// Helpers for the notification tests. Not a test itself - do not instantiate.
+FUNCTION_BLOCK ABSTRACT T_NotificationTestBase EXTENDS T_TclTestBase
+VAR
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{a127d503-8df5-4671-90ca-62e871c871e5}" />
+    <Method Name="Drain" Id="{5f8c17d9-f7ed-458e-b6c4-9ec81c11862d}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PROTECTED Drain // Handles any notifications left in the handler
+VAR_IN_OUT
+    Handler : T_NotificationHandler;
+END_VAR
+VAR
+    Attempt : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FOR Attempt := 1 TO 20 DO // bounded, in case of a fault in the handler
+    IF NOT Handler.IsRaised() THEN
+        EXIT;
+    END_IF
+END_FOR
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

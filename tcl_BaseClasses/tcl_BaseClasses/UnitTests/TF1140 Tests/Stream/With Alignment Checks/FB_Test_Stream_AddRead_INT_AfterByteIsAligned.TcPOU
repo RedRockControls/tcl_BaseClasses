@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_Stream_AddRead_INT_AfterByteIsAligned" Id="{861a6420-7277-4f20-8f7f-b3048a40d467}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Add and read INT after a BYTE (alignment)'}
+{attribute 'Category' := 'tcl_BaseClasses/Stream/With Alignment Checks'}
+FUNCTION_BLOCK FB_Test_Stream_AddRead_INT_AfterByteIsAligned EXTENDS T_TclTestBase
+VAR
+    Stream  : T_Stream(StreamLength := 2);
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Stream.Init(2);
+
+// Act
+Stream.Add_BYTE(123); // a byte first, to test alignment
+Stream.Add_INT(1234);
+Stream.SetReadPosition(0);
+Stream.Read_BYTE();
+
+// Assert
+CheckEqual_LINT(Stream.Read_INT(), 1234, 'Stream.Read_INT()');
+
+// All the data written has been read. (StreamLength can be larger than the data, as the buffer grows by doubling.)
+CheckEqual_LINT(Stream.ReadPosition, Stream.WritePosition, 'Read position is not at the end of the data');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{b0258d16-8abe-4aec-b08f-a650fde24388}" />
+    <Method Name="CleanUp" Id="{0fd070f6-6b2f-470e-89d9-a015d1ff9a3a}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stream.Init(2); // initial size
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

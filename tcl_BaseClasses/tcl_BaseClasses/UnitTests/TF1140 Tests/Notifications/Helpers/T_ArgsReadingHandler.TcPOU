@@ -1,0 +1,80 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="T_ArgsReadingHandler" Id="{2f93af5d-1161-4ace-906d-9c7caa509d07}" SpecialFunc="None">
+    <Declaration><![CDATA[// Test helper: a handler that reads the notification args while it is being notified
+FUNCTION_BLOCK T_ArgsReadingHandler IMPLEMENTS I_NotificationHandler
+VAR
+    _NotificationCount : DINT;
+    _LastValue         : INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{c1670dc0-d2b9-492a-88a4-7d0e72eb7c78}" />
+    <Folder Name="Properties" Id="{18e1c787-7808-4185-8fc0-ecb63d49d691}" />
+    <Property Name="Args" Id="{905cafad-2e93-4a6c-8bad-f0181e1c5259}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY Args : I_StreamReader
+]]></Declaration>
+      <Get Name="Get" Id="{52d76012-ee4a-4729-9eb9-624c266d67f5}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Args := 0; // not used by these tests
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="LastValue" Id="{50006057-4f6a-4427-a4b9-2f8c42b05693}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY LastValue : INT // first INT of the args of the last notification
+]]></Declaration>
+      <Get Name="Get" Id="{aa8dc399-fe42-46ef-9453-667fd1b43543}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[LastValue := _LastValue;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="NotificationCount" Id="{831956a9-dca3-499f-a88c-c202ea015855}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY NotificationCount : DINT
+]]></Declaration>
+      <Get Name="Get" Id="{a822d788-97e8-4dbd-b835-2397521aa534}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[NotificationCount := _NotificationCount;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="RaiseNotification" Id="{a9350042-0e56-4b68-b758-f24ca093db08}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD RaiseNotification
+VAR_INPUT
+    NotificationArgs : I_StreamReader;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_NotificationCount := _NotificationCount + 1;
+
+IF NotificationArgs <> 0 THEN
+    _LastValue := NotificationArgs.Read_INT(); // moves the read position of the publisher's args stream
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{86c4d7c2-bfd8-49a1-b83c-9fba36275b8d}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_NotificationCount := 0;
+_LastValue         := 0;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

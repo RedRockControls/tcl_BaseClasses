@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Execution_SetError_StoresErrorMsg" Id="{06b3ee03-510a-4d38-aad5-42aaf7a9fef0}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'SetError stores the error message'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution'}
+FUNCTION_BLOCK Test_Execution_SetError_StoresErrorMsg EXTENDS T_TclTestBase
+VAR
+    Execution : T_Execution;
+    ErrorMsg  : STRING := 'Expected error message';
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution.Clear();
+
+// Act
+Execution.Start();
+Execution.SetBusy();
+Execution.SetError(ErrorMsg);
+
+// Assert
+CheckEqual_STRING(Execution.ErrorMsg, 'Expected error message', 'Execution.ErrorMsg is incorrect');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{3ab69361-3613-451e-9403-50a67e92d346}" />
+    <Method Name="CleanUp" Id="{79155381-e116-4a6b-835f-b04b1650d030}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Execution.Clear();
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

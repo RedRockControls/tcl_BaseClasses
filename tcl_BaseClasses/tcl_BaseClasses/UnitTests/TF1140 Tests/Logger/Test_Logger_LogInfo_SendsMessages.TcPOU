@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Logger_LogInfo_SendsMessages" Id="{4ddec3ba-2ca6-4498-938d-215399d08c15}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'LogInfo sends messages'}
+{attribute 'Category' := 'tcl_BaseClasses/Logger'}
+FUNCTION_BLOCK Test_Logger_LogInfo_SendsMessages EXTENDS T_TclTestBase
+VAR
+    SourceInfo : FB_TcSourceInfo;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Smoke test: T_Logger has no state to check, so this only proves the calls run without an exception.
+// Check the TwinCAT Logger / event list for the two messages.
+SourceInfo.sName := 'ExpectedSourceName';
+
+DefaultLogger.LogInfo(SourceInfo, 'Expected info message1');
+DefaultLogger.LogInfo(SourceInfo, 'Expected info message2');
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

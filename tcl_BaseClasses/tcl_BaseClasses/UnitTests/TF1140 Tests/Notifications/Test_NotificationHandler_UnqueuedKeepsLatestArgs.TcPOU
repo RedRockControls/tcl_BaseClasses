@@ -1,0 +1,49 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_NotificationHandler_UnqueuedKeepsLatestArgs" Id="{53954a0f-7fdc-4acb-8984-4f25fb1b6aa4}" SpecialFunc="None">
+    <Declaration><![CDATA[// Fault: with queueing disabled, raising twice before handling returned the OLDEST args and discarded the newest.
+{attribute 'Name' := 'Without queueing the latest args are kept'}
+{attribute 'Category' := 'tcl_BaseClasses/Notifications'}
+FUNCTION_BLOCK Test_NotificationHandler_UnqueuedKeepsLatestArgs EXTENDS T_NotificationTestBase
+VAR
+    Notification : T_Notification<5>;
+    Handler      : T_NotificationHandler;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Handler.NotificationQueueingEnabled := FALSE;
+Drain(Handler);
+Notification.ClearNotificationHandlers().AddNotificationHandler(Handler);
+
+// Act: raise twice before handling
+Notification.Args.Clear().Add_INT(1);
+Notification.Raise();
+Notification.Args.Clear().Add_INT(2);
+Notification.Raise();
+
+// Assert
+Check(Handler.IsRaised(), 'IsRaised() returned FALSE');
+CheckEqual_LINT(Handler.Args.Read_INT(), 2, 'Arg should be from the latest notification');
+CheckEqual_DINT(Handler.NotificationCount, 0, 'NotificationCount after handling');
+Check(NOT Handler.IsRaised(), 'IsRaised() still TRUE');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{c6c48ca3-9d78-48b6-8ad0-48033011eeab}" />
+    <Method Name="CleanUp" Id="{efc9031c-4859-4fed-928c-a685f1e0532c}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Notification.ClearNotificationHandlers();
+Notification.Args.Init(8); // size declared in T_Notification
+Drain(Handler);
+Handler.NotificationQueueingEnabled := FALSE; // default
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

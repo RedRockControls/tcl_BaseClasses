@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_Execution_WhenBusy_SetDone_SetsDone" Id="{2ef07bdd-1ec8-42bc-b01b-3e6e4927b635}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'When busy, SetDone sets Done and Ready'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution'}
+FUNCTION_BLOCK FB_Test_Execution_WhenBusy_SetDone_SetsDone EXTENDS T_TclTestBase
+VAR
+    Execution : T_Execution;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution.Clear();
+
+// Act
+Execution.Start();
+Execution.SetBusy();
+Execution.SetDone();
+
+// Assert
+Check(Execution.Done,
+      'Execution.Done is FALSE');
+Check(Execution.Ready,
+      'Execution.Ready is FALSE');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{454e96cd-9ca4-4631-81e5-52ac816bdccc}" />
+    <Method Name="CleanUp" Id="{eadbbc0e-821e-4361-8996-bada4f184b22}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Execution.Clear();
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

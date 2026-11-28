@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_Stream_AddRead_ArgTypeId_AfterByteIsAligned" Id="{d38db74d-5fdc-443b-9809-dbb249f52a25}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Add and read an arg type id after a BYTE (alignment)'}
+{attribute 'Category' := 'tcl_BaseClasses/Stream/With Alignment Checks'}
+FUNCTION_BLOCK Test_Stream_AddRead_ArgTypeId_AfterByteIsAligned EXTENDS T_TclTestBase
+VAR
+    Stream : T_Stream(StreamLength := 2);
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Stream.Init(2);
+
+// Act
+Stream.Add_BYTE(123); // a byte first, to test alignment
+Stream.SetNextArgTypeId(E_ArgTypeId.Type_LINT);
+
+// Assert
+CheckEqual_LINT(Stream.WritePosition, 4, 'Stream.WritePosition after SetNextArgTypeId');
+
+Stream.SetReadPosition(0);
+Stream.Read_BYTE();
+CheckEqual_ArgType(Stream.GetNextArgTypeId(), E_ArgTypeId.Type_LINT, 'Stream.GetNextArgTypeId()');
+CheckEqual_LINT(Stream.ReadPosition, 4, 'Stream.ReadPosition after GetNextArgTypeId');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{154cf4b3-ae1c-440a-9cc2-7f4f371b9d8f}" />
+    <Method Name="CleanUp" Id="{eb993d1e-7eb7-47b8-844d-e87a66b40dca}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stream.Init(2); // initial size
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

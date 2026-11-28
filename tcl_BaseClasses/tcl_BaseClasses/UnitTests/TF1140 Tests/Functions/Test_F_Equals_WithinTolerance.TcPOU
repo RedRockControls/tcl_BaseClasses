@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_F_Equals_WithinTolerance" Id="{45007f64-f67d-43dc-bc21-e534fce231b1}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'F_Equals compares within a tolerance'}
+{attribute 'Category' := 'tcl_BaseClasses/Functions'}
+FUNCTION_BLOCK Test_F_Equals_WithinTolerance EXTENDS T_TclTestBase
+VAR
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Check(F_Equals(1.000_005, 1.000_004, 0.000_002), 'F_Equals does not return TRUE within tolerance');
+Check(NOT F_Equals(1.000_005, 1.000_003, 0.000_001), 'F_Equals does not return FALSE outside tolerance');
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,14 +1,14 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
-  <POU Name="FB_Test_Notification_HandlerReadingArgsDoesNotAffectOthers" Id="{f25a95c2-452d-46e8-ba14-3c2808578b54}" SpecialFunc="None">
+  <POU Name="FB_Test_Notification_HandlerReadingArgsDoesNotAffectOthers" Id="{c35088b7-47a3-4299-9acd-e09cb089f802}" SpecialFunc="None">
     <Declaration><![CDATA[// Fault: T_NotificationHandler copied the args from the read position of the publisher's stream, so if an
 // earlier handler had read the args, later handlers got shifted data (and the copy could over-read the buffer).
 {attribute 'Name' := 'A handler reading the args does not corrupt later handlers'}
 {attribute 'Category' := 'tcl_BaseClasses/Notifications'}
-FUNCTION_BLOCK FB_Test_Notification_HandlerReadingArgsDoesNotAffectOthers EXTENDS FB_NotificationTestBase
+FUNCTION_BLOCK FB_Test_Notification_HandlerReadingArgsDoesNotAffectOthers EXTENDS T_NotificationTestBase
 VAR
     Notification   : T_Notification<5>;
-    ReadingHandler : FB_ArgsReadingHandler;
+    ReadingHandler : T_ArgsReadingHandler;
     Handler        : T_NotificationHandler;
 END_VAR
 ]]></Declaration>
@@ -25,13 +25,27 @@ Notification.Args.Clear().Add_INT(1234).Add_INT(5678);
 Notification.Raise();
 
 // Assert
-IF NOT CheckEqual_DINT(ReadingHandler.LastValue, 1234, 'Arg read by the first handler') THEN RETURN; END_IF
-IF NOT Check(Handler.IsRaised(), 'IsRaised() returned FALSE') THEN RETURN; END_IF
-IF NOT CheckEqual_DINT(Handler.Args.Read_INT(), 1234, '1st arg received by the second handler') THEN RETURN; END_IF
-IF NOT CheckEqual_DINT(Handler.Args.Read_INT(), 5678, '2nd arg received by the second handler') THEN RETURN; END_IF
+CheckEqual_LINT(ReadingHandler.LastValue, 1234, 'Arg read by the first handler');
+Check(Handler.IsRaised(), 'IsRaised() returned FALSE');
+CheckEqual_LINT(Handler.Args.Read_INT(), 1234, '1st arg received by the second handler');
+CheckEqual_LINT(Handler.Args.Read_INT(), 5678, '2nd arg received by the second handler');
 
 Succeed();
 ]]></ST>
     </Implementation>
+    <Folder Name="Methods" Id="{1f1bb2d9-068b-4dde-a018-04fdd9055c0e}" />
+    <Method Name="CleanUp" Id="{72864efd-b702-4ae4-93a9-2975b07b953b}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Notification.ClearNotificationHandlers();
+Notification.Args.Init(8); // size declared in T_Notification
+ReadingHandler.Reset();
+Drain(Handler);
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>

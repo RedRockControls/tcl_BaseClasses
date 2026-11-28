@@ -57,7 +57,7 @@ VAR
     Full   : BOOL;
 END_VAR
 VAR_INST
-	fullMessage : T_MaxString;
+	FullMessage : T_MaxString;
 END_VAR]]></Declaration>
       <Implementation>
         <ST><![CDATA[AddNotificationHandler := THIS^;
@@ -81,9 +81,9 @@ END_IF
 _Unlock(Locked);
 
 IF Full THEN
-	fullMessage := F_FormatStringEx2('%s - %s', _Name, 'Max notification handlers exceeded - Increase MaxHandlers');
+	FullMessage := F_FormatStringEx2('%s - %s', _Name, 'Max notification handlers exceeded - Increase MaxHandlers');
 	_Message.CreateEx(TC_EVENTS.PLC_Exceptions.LogError, _Source);
-	_Message.ipArguments.AddString(fullMessage);
+	_Message.ipArguments.AddString(FullMessage);
 	_Message.Send(0);
 	_Message.Release();
 END_IF
@@ -124,7 +124,7 @@ VAR
     Handlers     : ARRAY[0..MaxHandlers - 1] OF I_NotificationHandler; // snapshot of the handler list
     HandlerCount : UDINT;
     Locked       : BOOL;
-    i            : UDINT;
+    Index        : UDINT;
 END_VAR
 ]]></Declaration>
       <Implementation>
@@ -136,18 +136,18 @@ Locked := _Lock();
 HandlerCount := NotificationHandlers.Count;
 
 IF HandlerCount > 0 THEN
-    FOR i := 0 TO HandlerCount - 1 DO
-        Handlers[i] := NotificationHandlers.GetHandler(i);
+    FOR Index := 0 TO HandlerCount - 1 DO
+        Handlers[Index] := NotificationHandlers.GetHandler(Index);
     END_FOR
 END_IF
 
 _Unlock(Locked);
 
 IF HandlerCount > 0 THEN
-    FOR i := 0 TO HandlerCount - 1 DO
-        IF Handlers[i] <> 0 THEN
+    FOR Index := 0 TO HandlerCount - 1 DO
+        IF Handlers[Index] <> 0 THEN
             NotificationArgs.SetReadPosition(0); // every handler sees the args from the start
-            Handlers[i].RaiseNotification(NotificationArgs := NotificationArgs);
+            Handlers[Index].RaiseNotification(NotificationArgs := NotificationArgs);
         END_IF
     END_FOR
 ELSIF NOT InhibitNoHandlersErrorMessage THEN

@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_F_DINT_TO_UDINT_LimitsNegativeToZero" Id="{91143f70-7575-4a3f-8ebe-31ea8b5de52e}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'F_DINT_TO_UDINT limits negative values to 0'}
+{attribute 'Category' := 'tcl_BaseClasses/Functions'}
+FUNCTION_BLOCK Test_F_DINT_TO_UDINT_LimitsNegativeToZero EXTENDS T_TclTestBase
+VAR
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CheckEqual_LINT(F_DINT_TO_UDINT(DINT#-1), 0, 'F_DINT_TO_UDINT(-1)'); // out of range - limited to the smallest UDINT
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_F_ErrorIdToString_FormatsErrorIds" Id="{398ba5af-b52a-4fc2-9852-6cc1171a0440}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'F_ErrorIdToString formats error ids'}
+{attribute 'Category' := 'tcl_BaseClasses/Functions'}
+FUNCTION_BLOCK Test_F_ErrorIdToString_FormatsErrorIds EXTENDS T_TclTestBase
+VAR
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CheckEqual_STRING(F_ErrorIdToString(16#12BD), 'Error 0x12BD', 'F_ErrorIdToString(16#12BD)');
+CheckEqual_STRING(F_ErrorIdToString(16#12345678), 'Error 0x12345678', 'F_ErrorIdToString(16#12345678)');
+CheckEqual_STRING(F_ErrorIdToString(16#FF), 'Error 0x00FF', 'F_ErrorIdToString(16#FF)');
+CheckEqual_STRING(F_ErrorIdToString(16#11), 'Error 0x0011 - No debugging available', 'F_ErrorIdToString(16#11)');
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

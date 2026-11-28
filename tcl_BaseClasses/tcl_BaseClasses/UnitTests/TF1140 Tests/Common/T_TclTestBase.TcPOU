@@ -1,0 +1,172 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="T_TclTestBase" Id="{1bc20efe-a8d6-4f52-8f38-a1c257c6626b}" SpecialFunc="None">
+    <Declaration><![CDATA[// Common assertion helpers for the tcl_BaseClasses tests. Not a test itself - do not instantiate.
+// The Check... methods take VAR_INPUT arguments, so function and method results can be passed straight in
+// (TF1140's AssertEqual needs typed variables). Each calls Assert and returns the result.
+// After the first failed assert, later asserts are ignored, so a test normally just carries on.
+// Tests that hold state override CleanUp to reset it, so Fast Mode (no runtime restart between tests) can be used.
+FUNCTION_BLOCK ABSTRACT T_TclTestBase EXTENDS FB_TestCaseBase
+VAR
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{e0a16509-ae55-49f8-abe0-75908d117796}" />
+    <Method Name="Check" Id="{660ad4d3-7d40-4076-a472-502ce907a2b2}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PROTECTED Check : BOOL // Asserts the condition. Returns it, for the rare test that must not carry on after a failure.
+VAR_INPUT
+    Condition : BOOL;
+    Message   : STRING(255);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Assert(bCondition := Condition,
+       sMessage   := Message);
+
+Check := Condition;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CheckEqual_ArgType" Id="{0a1f558f-b579-4164-bfc7-1011edc1a21b}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PROTECTED CheckEqual_ArgType : BOOL // As Check, with the expected and actual values added to the message
+VAR_INPUT
+    Actual   : E_ArgTypeId;
+    Expected : E_ArgTypeId;
+    Message  : STRING(255);
+END_VAR
+VAR
+    FullMessage : STRING(255);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FullMessage := CONCAT(Message, ' - expected ');
+FullMessage := CONCAT(FullMessage, INT_TO_STRING(Expected));
+FullMessage := CONCAT(FullMessage, ', actual ');
+FullMessage := CONCAT(FullMessage, INT_TO_STRING(Actual));
+
+CheckEqual_ArgType := Check(Condition := Actual = Expected,
+                            Message   := FullMessage);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CheckEqual_DINT" Id="{1efd2606-f549-4cc8-b921-82ee81544947}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PROTECTED CheckEqual_DINT : BOOL // As Check, with the expected and actual values added to the message
+VAR_INPUT
+    Actual   : DINT;
+    Expected : DINT;
+    Message  : STRING(255);
+END_VAR
+VAR
+    FullMessage : STRING(255);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FullMessage := CONCAT(Message, ' - expected ');
+FullMessage := CONCAT(FullMessage, DINT_TO_STRING(Expected));
+FullMessage := CONCAT(FullMessage, ', actual ');
+FullMessage := CONCAT(FullMessage, DINT_TO_STRING(Actual));
+
+CheckEqual_DINT := Check(Condition := Actual = Expected,
+                         Message   := FullMessage);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CheckEqual_LINT" Id="{28d9cffb-d476-4efc-b4a0-d10d5ffcf490}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PROTECTED CheckEqual_LINT : BOOL // As Check, with the expected and actual values added to the message
+VAR_INPUT
+    Actual   : LINT;
+    Expected : LINT;
+    Message  : STRING(255);
+END_VAR
+VAR
+    FullMessage : STRING(255);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FullMessage := CONCAT(Message, ' - expected ');
+FullMessage := CONCAT(FullMessage, LINT_TO_STRING(Expected));
+FullMessage := CONCAT(FullMessage, ', actual ');
+FullMessage := CONCAT(FullMessage, LINT_TO_STRING(Actual));
+
+CheckEqual_LINT := Check(Condition := Actual = Expected,
+                         Message   := FullMessage);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CheckEqual_STRING" Id="{6ef8e50a-b939-4e25-af4b-b70ac8aef3d2}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PROTECTED CheckEqual_STRING : BOOL // As Check, with the actual value added to the message
+VAR_INPUT
+    Actual   : STRING(255);
+    Expected : STRING(255);
+    Message  : STRING(255);
+END_VAR
+VAR
+    FullMessage : STRING(255);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FullMessage := CONCAT(Message, ' - actual: ');
+FullMessage := CONCAT(FullMessage, Actual);
+
+CheckEqual_STRING := Check(Condition := Actual = Expected,
+                           Message   := FullMessage);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CheckEqual_ULINT" Id="{6048a5b7-36f0-4c83-a741-414b40ce38d0}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PROTECTED CheckEqual_ULINT : BOOL // As Check, with the expected and actual values added to the message
+VAR_INPUT
+    Actual   : ULINT;
+    Expected : ULINT;
+    Message  : STRING(255);
+END_VAR
+VAR
+    FullMessage : STRING(255);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FullMessage := CONCAT(Message, ' - expected ');
+FullMessage := CONCAT(FullMessage, ULINT_TO_STRING(Expected));
+FullMessage := CONCAT(FullMessage, ', actual ');
+FullMessage := CONCAT(FullMessage, ULINT_TO_STRING(Actual));
+
+CheckEqual_ULINT := Check(Condition := Actual = Expected,
+                          Message   := FullMessage);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CheckNear_LREAL" Id="{45cb9185-ef7c-4253-9a50-5dce96d1b50c}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PROTECTED CheckNear_LREAL : BOOL // As Check, with the expected and actual values added to the message
+VAR_INPUT
+    Actual    : LREAL;
+    Expected  : LREAL;
+    Tolerance : LREAL;
+    Message   : STRING(255);
+END_VAR
+VAR
+    FullMessage : STRING(255);
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[FullMessage := CONCAT(Message, ' - expected ');
+FullMessage := CONCAT(FullMessage, LREAL_TO_STRING(Expected));
+FullMessage := CONCAT(FullMessage, ', actual ');
+FullMessage := CONCAT(FullMessage, LREAL_TO_STRING(Actual));
+
+CheckNear_LREAL := Check(Condition := ABS(Actual - Expected) <= Tolerance,
+                         Message   := FullMessage);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CleanUp" Id="{a5d2e4ea-e199-4d7d-8478-2b8e36f877d7}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // Called by the test framework when the test has finished. Override to reset the test's instances.
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CleanUp := TRUE; // nothing to reset
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

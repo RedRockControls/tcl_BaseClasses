@@ -1,11 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
-  <POU Name="FB_Test_NotificationHandler_UnqueuedKeepsLatestArgs" Id="{77087ab6-9344-47df-b76c-2bd9cd69cdb7}" SpecialFunc="None">
+  <POU Name="FB_Test_NotificationHandler_UnqueuedKeepsLatestArgs" Id="{810c15aa-a478-431f-9cc5-f03bc28c84a5}" SpecialFunc="None">
     <Declaration><![CDATA[// Fault: with queueing disabled, raising twice before handling returned the OLDEST args and discarded the newest.
-// Design decision: drop this test (and the matching fix) if oldest-wins is intended.
 {attribute 'Name' := 'Without queueing the latest args are kept'}
 {attribute 'Category' := 'tcl_BaseClasses/Notifications'}
-FUNCTION_BLOCK FB_Test_NotificationHandler_UnqueuedKeepsLatestArgs EXTENDS FB_NotificationTestBase
+FUNCTION_BLOCK FB_Test_NotificationHandler_UnqueuedKeepsLatestArgs EXTENDS T_NotificationTestBase
 VAR
     Notification : T_Notification<5>;
     Handler      : T_NotificationHandler;
@@ -24,13 +23,27 @@ Notification.Args.Clear().Add_INT(2);
 Notification.Raise();
 
 // Assert
-IF NOT Check(Handler.IsRaised(), 'IsRaised() returned FALSE') THEN RETURN; END_IF
-IF NOT CheckEqual_DINT(Handler.Args.Read_INT(), 2, 'Arg should be from the latest notification') THEN RETURN; END_IF
-IF NOT CheckEqual_DINT(Handler.NotificationCount, 0, 'NotificationCount after handling') THEN RETURN; END_IF
-IF NOT Check(NOT Handler.IsRaised(), 'IsRaised() still TRUE') THEN RETURN; END_IF
+Check(Handler.IsRaised(), 'IsRaised() returned FALSE');
+CheckEqual_LINT(Handler.Args.Read_INT(), 2, 'Arg should be from the latest notification');
+CheckEqual_DINT(Handler.NotificationCount, 0, 'NotificationCount after handling');
+Check(NOT Handler.IsRaised(), 'IsRaised() still TRUE');
 
 Succeed();
 ]]></ST>
     </Implementation>
+    <Folder Name="Methods" Id="{4245210b-ad85-40f2-afd8-97bb1f086e60}" />
+    <Method Name="CleanUp" Id="{c4cfb6ad-908e-4c1d-8729-1b4bb56d98fe}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Notification.ClearNotificationHandlers();
+Notification.Args.Init(8); // size declared in T_Notification
+Drain(Handler);
+Handler.NotificationQueueingEnabled := FALSE; // default
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
   </POU>
 </TcPlcObject>
