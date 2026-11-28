@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_Notification_HandlerRemovedDuringRaise" Id="{644c2365-4398-4c34-8aa6-4be961529a78}" SpecialFunc="None">
+    <Declaration><![CDATA[// Fault: Raise iterated the live handler list, so when a handler was removed during Raise the remaining
+// handlers shifted down and the next one was skipped. The same happens when another task adds or removes
+// handlers while Raise is running; this test reproduces it deterministically in one task.
+{attribute 'Name' := 'Removing a handler during Raise does not skip others'}
+{attribute 'Category' := 'tcl_BaseClasses/Notifications'}
+FUNCTION_BLOCK FB_Test_Notification_HandlerRemovedDuringRaise EXTENDS FB_NotificationTestBase
+VAR
+    Notification : T_Notification<5>;
+    SelfRemoving : FB_SelfRemovingHandler;
+    HandlerB     : T_NotificationHandler;
+    HandlerC     : T_NotificationHandler;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange: handler list is [SelfRemoving, HandlerB, HandlerC]
+HandlerB.NotificationQueueingEnabled := TRUE;
+HandlerC.NotificationQueueingEnabled := TRUE;
+Drain(HandlerB);
+Drain(HandlerC);
+
+Notification.ClearNotificationHandlers();
+SelfRemoving.Subscribe(Notification);
+Notification.AddNotificationHandler(HandlerB).AddNotificationHandler(HandlerC);
+
+// Act 1: SelfRemoving removes itself while being notified
+Notification.Raise();
+
+// Assert 1: every handler was notified exactly once
+IF NOT CheckEqual_DINT(SelfRemoving.NotificationCount, 1, 'SelfRemoving notifications') THEN RETURN; END_IF
+IF NOT CheckEqual_DINT(HandlerB.NotificationCount, 1, 'HandlerB notifications') THEN RETURN; END_IF
+IF NOT CheckEqual_DINT(HandlerC.NotificationCount, 1, 'HandlerC notifications') THEN RETURN; END_IF
+
+// Act 2
+Notification.Raise();
+
+// Assert 2: SelfRemoving is no longer notified, the others still are
+IF NOT CheckEqual_DINT(SelfRemoving.NotificationCount, 1, 'SelfRemoving notified after removing itself') THEN RETURN; END_IF
+IF NOT CheckEqual_DINT(HandlerB.NotificationCount, 2, 'HandlerB notifications after 2nd Raise') THEN RETURN; END_IF
+IF NOT CheckEqual_DINT(HandlerC.NotificationCount, 2, 'HandlerC notifications after 2nd Raise') THEN RETURN; END_IF
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

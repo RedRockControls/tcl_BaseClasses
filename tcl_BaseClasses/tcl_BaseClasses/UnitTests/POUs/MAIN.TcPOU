@@ -1,157 +1,78 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="MAIN" Id="{44005d96-5425-4ff5-9844-0eaf592c14f6}" SpecialFunc="None">
     <Declaration><![CDATA[PROGRAM MAIN
 VAR
-    Initialise : BOOL := TRUE;
-    TestRunner : T_TestRunner := (RunTests := TRUE);
-
-    Test_AggregateResult_Ready    : Test_AggregateResult_Ready;
-    Test_AggregateResult_Starting : Test_AggregateResult_Starting;
-    Test_AggregateResult_Busy     : Test_AggregateResult_Busy;
-    Test_AggregateResult_Done     : Test_AggregateResult_Done;
-    Test_AggregateResult_Error    : Test_AggregateResult_Error;
-    Test_AggregateResult_ErrorMsg : Test_AggregateResult_ErrorMsg;
-    Test_AggregateResult_Aborting : Test_AggregateResult_Aborting;
-    Test_AggregateResult_Aborted  : Test_AggregateResult_Aborted;
-	
-	Test_AssertEquals_STRING : Test_AssertEquals_STRING;
-
-    Test_TExecution_SetErrorHandlesString_ErrorId  : Test_TExecution_SetErrorHandlesString_ErrorId;
-    Test_TExecutionWhenBusy_Abort_SelectsAborting  : Test_TExecutionWhenBusy_Abort_SelectsAborting;
-    Test_TExecutionWhenBusy_SetDone_SetsDone       : Test_TExecutionWhenBusy_SetDone_SetsDone;
-    Test_TExecutionWhenReady_Start_SelectsStarting : Test_TExecutionWhenReady_Start_SelectsStarting;
-
-    Test_ErrorIdToString            : Test_ErrorIdToString;
-    Test_F_DINT_TO_UDINT_Conversion : Test_F_DINT_TO_UDINT_Conversion;
-    Test_F_Equals                   : Test_F_Equals;
-    Test_F_NotEqual                 : Test_F_NotEqual;
-    Test_F_UDINT_TO_DINT_Conversion : Test_F_UDINT_TO_DINT_Conversion;
-
-    Test_TLogger_LogCritical : Test_TLogger_LogCritical;
-    Test_TLogger_LogDebug    : Test_TLogger_LogDebug;
-    Test_TLogger_LogError    : Test_TLogger_LogError;
-    Test_TLogger_LogInfo     : Test_TLogger_LogInfo;
-    Test_TLogger_LogWarning  : Test_TLogger_LogWarning;
-
-    Test_MultipleNotificationsWithStringArgs  : Test_MultipleNotificationsWithStringArgs;
-    Test_NotificationCountWithQueueingEnabled : Test_NotificationCountWithQueueingEnabled;
-    Test_NotificationHandlerOnlyAddedOnce     : Test_NotificationHandlerOnlyAddedOnce;
-    Test_NotificationNoArgs                   : Test_NotificationNoArgs;
-    Test_NotificationWithStringArg            : Test_NotificationWithStringArg;
-    Test_NotificationWithLrealArg             : Test_NotificationWithLrealArg;
-
-    Test_TStreamAdd_Read_BLOB                 : Test_TStreamAdd_Read_BLOB;
-    Test_TStreamAdd_Read_BLOB_CheckAlignment  : Test_TStreamAdd_Read_BLOB_CheckAlignment;
-    Test_TStreamAdd_Read_BOOL                 : Test_TStreamAdd_Read_BOOL;
-    Test_TStreamAdd_Read_BYTE                 : Test_TStreamAdd_Read_BYTE;
-    Test_TStreamAdd_Read_DINT                 : Test_TStreamAdd_Read_DINT;
-    Test_TStreamAdd_Read_DINT_CheckAlignment  : Test_TStreamAdd_Read_DINT_CheckAlignment;
-    Test_TStreamAdd_Read_INT                  : Test_TStreamAdd_Read_INT;
-    Test_TStreamAdd_Read_INT_CheckAlignment   : Test_TStreamAdd_Read_INT_CheckAlignment;
-    Test_TStreamAdd_Read_LINT                 : Test_TStreamAdd_Read_LINT;
-    Test_TStreamAdd_Read_LINT_CheckAlignment  : Test_TStreamAdd_Read_LINT_CheckAlignment;
-    Test_TStreamAdd_Read_LREAL                : Test_TStreamAdd_Read_LREAL;
-    Test_TStreamAdd_Read_LREAL_CheckAlignment : Test_TStreamAdd_Read_LREAL_CheckAlignment;
-    Test_TStreamAdd_Read_PVOID                : Test_TStreamAdd_Read_PVOID;
-    Test_TStreamAdd_Read_PVOID_CheckAlignment : Test_TStreamAdd_Read_PVOID_CheckAlignment;
-    Test_TStreamAdd_Read_REAL                 : Test_TStreamAdd_Read_REAL;
-    Test_TStreamAdd_Read_REAL_CheckAlignment  : Test_TStreamAdd_Read_REAL_CheckAlignment;
-    Test_TStreamAdd_Read_Short_STRING         : Test_TStreamAdd_Read_Short_STRING;
-    Test_TStreamAdd_Read_STRING               : Test_TStreamAdd_Read_STRING;
-    Test_TStreamAdd_Read_T_MaxString          : Test_TStreamAdd_Read_T_MaxString;
-    Test_TStreamAdd_Read_UDINT                : Test_TStreamAdd_Read_UDINT;
-    Test_TStreamAdd_Read_UDINT_CheckAlignment : Test_TStreamAdd_Read_UDINT_CheckAlignment;
-    Test_TStreamAdd_Read_UINT                 : Test_TStreamAdd_Read_UINT;
-    Test_TStreamAdd_Read_UINT_CheckAlignment  : Test_TStreamAdd_Read_UINT_CheckAlignment;
-    Test_TStreamAdd_Read_ULINT                : Test_TStreamAdd_Read_ULINT;
-    Test_TStreamAdd_Read_ULINT_CheckAlignment : Test_TStreamAdd_Read_ULINT_CheckAlignment;
-    Test_TStreamAddReadArgType                : Test_TStreamAddReadArgType;
-    Test_TStreamAddReadArgType_CheckAlignment : Test_TStreamAddReadArgType_CheckAlignment;
-    Test_TStreamBufferResizes                 : Test_TStreamBufferResizes;
-
+    // TF1140 test cases - run them from the TwinCAT Test Framework client.
+    // Each instance registers itself; F_CallTestController() runs the selected tests.
+    fb_Test_AggregateResult_Aborted                            : FB_Test_AggregateResult_Aborted;
+    fb_Test_AggregateResult_Aborting                           : FB_Test_AggregateResult_Aborting;
+    fb_Test_AggregateResult_Busy                               : FB_Test_AggregateResult_Busy;
+    fb_Test_AggregateResult_Done                               : FB_Test_AggregateResult_Done;
+    fb_Test_AggregateResult_Error                              : FB_Test_AggregateResult_Error;
+    fb_Test_AggregateResult_ErrorMsg                           : FB_Test_AggregateResult_ErrorMsg;
+    fb_Test_AggregateResult_Ready                              : FB_Test_AggregateResult_Ready;
+    fb_Test_AggregateResult_Starting                           : FB_Test_AggregateResult_Starting;
+    fb_Test_ErrorIdToString                                    : FB_Test_ErrorIdToString;
+    fb_Test_F_DINT_TO_UDINT_Conversion                         : FB_Test_F_DINT_TO_UDINT_Conversion;
+    fb_Test_F_Equals                                           : FB_Test_F_Equals;
+    fb_Test_F_NotEqual                                         : FB_Test_F_NotEqual;
+    fb_Test_F_UDINT_TO_DINT_Conversion                         : FB_Test_F_UDINT_TO_DINT_Conversion;
+    fb_Test_MultipleNotificationsWithStringArgs                : FB_Test_MultipleNotificationsWithStringArgs;
+    fb_Test_NotificationCountWithQueueingEnabled               : FB_Test_NotificationCountWithQueueingEnabled;
+    fb_Test_NotificationHandler_QueueCappedAtMax               : FB_Test_NotificationHandler_QueueCappedAtMax;
+    fb_Test_NotificationHandler_SustainedLoadBoundedMemory     : FB_Test_NotificationHandler_SustainedLoadBoundedMemory;
+    fb_Test_NotificationHandler_UnqueuedKeepsLatestArgs        : FB_Test_NotificationHandler_UnqueuedKeepsLatestArgs;
+    fb_Test_NotificationNoArgs                                 : FB_Test_NotificationNoArgs;
+    fb_Test_NotificationWithLrealArg                           : FB_Test_NotificationWithLrealArg;
+    fb_Test_NotificationWithStringArg                          : FB_Test_NotificationWithStringArg;
+    fb_Test_Notification_DuplicateHandlerNotifiedOnce          : FB_Test_Notification_DuplicateHandlerNotifiedOnce;
+    fb_Test_Notification_HandlerReadingArgsDoesNotAffectOthers : FB_Test_Notification_HandlerReadingArgsDoesNotAffectOthers;
+    fb_Test_Notification_HandlerRemovedDuringRaise             : FB_Test_Notification_HandlerRemovedDuringRaise;
+    fb_Test_Notification_NullHandlerIgnored                    : FB_Test_Notification_NullHandlerIgnored;
+    fb_Test_Notification_QueuedNoArgsKeepsOrder                : FB_Test_Notification_QueuedNoArgsKeepsOrder;
+    fb_Test_TExecutionWhenBusy_Abort_SelectsAborting           : FB_Test_TExecutionWhenBusy_Abort_SelectsAborting;
+    fb_Test_TExecutionWhenBusy_SetDone_SetsDone                : FB_Test_TExecutionWhenBusy_SetDone_SetsDone;
+    fb_Test_TExecutionWhenReady_Start_SelectsStarting          : FB_Test_TExecutionWhenReady_Start_SelectsStarting;
+    fb_Test_TExecution_SetErrorHandlesString_ErrorId           : FB_Test_TExecution_SetErrorHandlesString_ErrorId;
+    fb_Test_TLogger_LogCritical                                : FB_Test_TLogger_LogCritical;
+    fb_Test_TLogger_LogDebug                                   : FB_Test_TLogger_LogDebug;
+    fb_Test_TLogger_LogError                                   : FB_Test_TLogger_LogError;
+    fb_Test_TLogger_LogInfo                                    : FB_Test_TLogger_LogInfo;
+    fb_Test_TLogger_LogWarning                                 : FB_Test_TLogger_LogWarning;
+    fb_Test_TStreamAddReadArgType                              : FB_Test_TStreamAddReadArgType;
+    fb_Test_TStreamAddReadArgType_CheckAlignment               : FB_Test_TStreamAddReadArgType_CheckAlignment;
+    fb_Test_TStreamAdd_Read_BLOB                               : FB_Test_TStreamAdd_Read_BLOB;
+    fb_Test_TStreamAdd_Read_BLOB_CheckAlignment                : FB_Test_TStreamAdd_Read_BLOB_CheckAlignment;
+    fb_Test_TStreamAdd_Read_BOOL                               : FB_Test_TStreamAdd_Read_BOOL;
+    fb_Test_TStreamAdd_Read_BYTE                               : FB_Test_TStreamAdd_Read_BYTE;
+    fb_Test_TStreamAdd_Read_DINT                               : FB_Test_TStreamAdd_Read_DINT;
+    fb_Test_TStreamAdd_Read_DINT_CheckAlignment                : FB_Test_TStreamAdd_Read_DINT_CheckAlignment;
+    fb_Test_TStreamAdd_Read_INT                                : FB_Test_TStreamAdd_Read_INT;
+    fb_Test_TStreamAdd_Read_INT_CheckAlignment                 : FB_Test_TStreamAdd_Read_INT_CheckAlignment;
+    fb_Test_TStreamAdd_Read_LINT                               : FB_Test_TStreamAdd_Read_LINT;
+    fb_Test_TStreamAdd_Read_LINT_CheckAlignment                : FB_Test_TStreamAdd_Read_LINT_CheckAlignment;
+    fb_Test_TStreamAdd_Read_LREAL                              : FB_Test_TStreamAdd_Read_LREAL;
+    fb_Test_TStreamAdd_Read_LREAL_CheckAlignment               : FB_Test_TStreamAdd_Read_LREAL_CheckAlignment;
+    fb_Test_TStreamAdd_Read_PVOID                              : FB_Test_TStreamAdd_Read_PVOID;
+    fb_Test_TStreamAdd_Read_PVOID_CheckAlignment               : FB_Test_TStreamAdd_Read_PVOID_CheckAlignment;
+    fb_Test_TStreamAdd_Read_REAL                               : FB_Test_TStreamAdd_Read_REAL;
+    fb_Test_TStreamAdd_Read_REAL_CheckAlignment                : FB_Test_TStreamAdd_Read_REAL_CheckAlignment;
+    fb_Test_TStreamAdd_Read_STRING                             : FB_Test_TStreamAdd_Read_STRING;
+    fb_Test_TStreamAdd_Read_Short_STRING                       : FB_Test_TStreamAdd_Read_Short_STRING;
+    fb_Test_TStreamAdd_Read_T_MaxString                        : FB_Test_TStreamAdd_Read_T_MaxString;
+    fb_Test_TStreamAdd_Read_UDINT                              : FB_Test_TStreamAdd_Read_UDINT;
+    fb_Test_TStreamAdd_Read_UDINT_CheckAlignment               : FB_Test_TStreamAdd_Read_UDINT_CheckAlignment;
+    fb_Test_TStreamAdd_Read_UINT                               : FB_Test_TStreamAdd_Read_UINT;
+    fb_Test_TStreamAdd_Read_UINT_CheckAlignment                : FB_Test_TStreamAdd_Read_UINT_CheckAlignment;
+    fb_Test_TStreamAdd_Read_ULINT                              : FB_Test_TStreamAdd_Read_ULINT;
+    fb_Test_TStreamAdd_Read_ULINT_CheckAlignment               : FB_Test_TStreamAdd_Read_ULINT_CheckAlignment;
+    fb_Test_TStreamBufferResizes                               : FB_Test_TStreamBufferResizes;
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[IF F_ReadFlag(Initialise) THEN
-	Init();
-END_IF
-
-TestRunner.CyclicUpdate();]]></ST>
-    </Implementation>
-    <Method Name="Init" Id="{5065a1ca-bf4a-4f6b-987a-34d2ddc1c481}">
-      <Declaration><![CDATA[METHOD Init
-VAR_INPUT
-END_VAR
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[TestRunner.ClearTests();
-
-TestRunner.AddTest(Test_AggregateResult_Ready);
-TestRunner.AddTest(Test_AggregateResult_Starting);
-TestRunner.AddTest(Test_AggregateResult_Busy);
-TestRunner.AddTest(Test_AggregateResult_Done);
-TestRunner.AddTest(Test_AggregateResult_Error);
-TestRunner.AddTest(Test_AggregateResult_ErrorMsg);
-TestRunner.AddTest(Test_AggregateResult_Aborting);
-TestRunner.AddTest(Test_AggregateResult_Aborted);
-
-TestRunner.AddTest(Test_AssertEquals_STRING);
-
-TestRunner.AddTest(Test_TExecution_SetErrorHandlesString_ErrorId);
-TestRunner.AddTest(Test_TExecutionWhenBusy_Abort_SelectsAborting);
-TestRunner.AddTest(Test_TExecutionWhenBusy_SetDone_SetsDone);
-TestRunner.AddTest(Test_TExecutionWhenReady_Start_SelectsStarting);
-
-TestRunner.AddTest(Test_ErrorIdToString);
-TestRunner.AddTest(Test_F_DINT_TO_UDINT_Conversion);
-TestRunner.AddTest(Test_F_Equals);
-TestRunner.AddTest(Test_F_NotEqual);
-TestRunner.AddTest(Test_F_UDINT_TO_DINT_Conversion);
-
-TestRunner.AddTest(Test_TLogger_LogCritical);
-TestRunner.AddTest(Test_TLogger_LogDebug);
-TestRunner.AddTest(Test_TLogger_LogError);
-TestRunner.AddTest(Test_TLogger_LogInfo);
-TestRunner.AddTest(Test_TLogger_LogWarning);
-
-TestRunner.AddTest(Test_MultipleNotificationsWithStringArgs);
-TestRunner.AddTest(Test_NotificationCountWithQueueingEnabled);
-TestRunner.AddTest(Test_NotificationHandlerOnlyAddedOnce);
-TestRunner.AddTest(Test_NotificationNoArgs);
-TestRunner.AddTest(Test_NotificationWithStringArg);
-TestRunner.AddTest(Test_NotificationWithLrealArg);
-
-TestRunner.AddTest(Test_TStreamAdd_Read_BLOB);
-TestRunner.AddTest(Test_TStreamAdd_Read_BLOB_CheckAlignment);
-TestRunner.AddTest(Test_TStreamAdd_Read_BOOL);
-TestRunner.AddTest(Test_TStreamAdd_Read_BYTE);
-TestRunner.AddTest(Test_TStreamAdd_Read_DINT);
-TestRunner.AddTest(Test_TStreamAdd_Read_DINT_CheckAlignment);
-TestRunner.AddTest(Test_TStreamAdd_Read_INT);
-TestRunner.AddTest(Test_TStreamAdd_Read_INT_CheckAlignment);
-TestRunner.AddTest(Test_TStreamAdd_Read_LINT);
-TestRunner.AddTest(Test_TStreamAdd_Read_LINT_CheckAlignment);
-TestRunner.AddTest(Test_TStreamAdd_Read_LREAL);
-TestRunner.AddTest(Test_TStreamAdd_Read_LREAL_CheckAlignment);
-TestRunner.AddTest(Test_TStreamAdd_Read_PVOID);
-TestRunner.AddTest(Test_TStreamAdd_Read_PVOID_CheckAlignment);
-TestRunner.AddTest(Test_TStreamAdd_Read_REAL);
-TestRunner.AddTest(Test_TStreamAdd_Read_REAL_CheckAlignment);
-TestRunner.AddTest(Test_TStreamAdd_Read_Short_STRING);
-TestRunner.AddTest(Test_TStreamAdd_Read_STRING);
-TestRunner.AddTest(Test_TStreamAdd_Read_T_MaxString);
-TestRunner.AddTest(Test_TStreamAdd_Read_UDINT);
-TestRunner.AddTest(Test_TStreamAdd_Read_UDINT_CheckAlignment);
-TestRunner.AddTest(Test_TStreamAdd_Read_UINT);
-TestRunner.AddTest(Test_TStreamAdd_Read_UINT_CheckAlignment);
-TestRunner.AddTest(Test_TStreamAdd_Read_ULINT);
-TestRunner.AddTest(Test_TStreamAdd_Read_ULINT_CheckAlignment);
-TestRunner.AddTest(Test_TStreamAddReadArgType);
-TestRunner.AddTest(Test_TStreamAddReadArgType_CheckAlignment);
-TestRunner.AddTest(Test_TStreamBufferResizes);
+      <ST><![CDATA[F_CallTestController(); // TF1140 Test Framework - must be called once per cycle
 ]]></ST>
-      </Implementation>
-    </Method>
+    </Implementation>
   </POU>
 </TcPlcObject>

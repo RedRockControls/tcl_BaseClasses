@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_NotificationHandler_QueueCappedAtMax" Id="{e550ce6f-ef17-4bdf-9eab-c2974a46b332}" SpecialFunc="None">
+    <Declaration><![CDATA[// Fault: the check was > MAX_UNHANDLED_NOTIFICATIONS, so 11 notifications were queued, not 10.
+{attribute 'Name' := 'Queue is capped at MAX_UNHANDLED_NOTIFICATIONS'}
+{attribute 'Category' := 'tcl_BaseClasses/Notifications'}
+FUNCTION_BLOCK FB_Test_NotificationHandler_QueueCappedAtMax EXTENDS FB_NotificationTestBase
+VAR
+    Notification : T_Notification<5>;
+    Handler      : T_NotificationHandler;
+    i            : INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Handler.NotificationQueueingEnabled := TRUE;
+Drain(Handler);
+Notification.ClearNotificationHandlers().AddNotificationHandler(Handler);
+
+// Act: raise more notifications than the queue can hold
+FOR i := 1 TO 15 DO
+    Notification.Args.Clear().Add_INT(i);
+    Notification.Raise();
+END_FOR
+
+// Assert: only the first 10 are kept, in order
+IF NOT CheckEqual_DINT(Handler.NotificationCount, 10, 'NotificationCount after 15 raises') THEN RETURN; END_IF
+
+FOR i := 1 TO 10 DO
+    IF NOT Check(Handler.IsRaised(), 'IsRaised() returned FALSE while draining') THEN RETURN; END_IF
+    IF NOT CheckEqual_DINT(Handler.Args.Read_INT(), i, 'Queued arg') THEN RETURN; END_IF
+END_FOR
+
+IF NOT Check(NOT Handler.IsRaised(), 'IsRaised() still TRUE after draining') THEN RETURN; END_IF
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

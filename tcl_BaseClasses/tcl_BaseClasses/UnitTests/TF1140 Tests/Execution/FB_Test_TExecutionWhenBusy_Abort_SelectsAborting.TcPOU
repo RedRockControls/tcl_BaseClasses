@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_TExecutionWhenBusy_Abort_SelectsAborting" Id="{8b3f2e40-103d-4557-98fe-d80ec2ad0359}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'When busy, Abort selects Aborting'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution'}
+FUNCTION_BLOCK FB_Test_TExecutionWhenBusy_Abort_SelectsAborting EXTENDS FB_TclTestBase
+VAR
+    Execution : T_Execution;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution.Clear();
+
+// Act
+Execution.Start();
+Execution.SetBusy();
+Execution.Abort();
+
+// Assert
+IF NOT Check(Execution.Aborting,
+             'Execution.Aborting is FALSE') THEN RETURN; END_IF
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

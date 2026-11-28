@@ -3,15 +3,18 @@
   <POU Name="T_Notification" Id="{34c3e11c-b24b-47fd-988a-f99b18a3f2ec}" SpecialFunc="None">
     <Declaration><![CDATA[{attribute 'reflection'}
 {attribute 'no_explicit_call' := 'do not call this POU directly'}
+// Thread safety: AddNotificationHandler, RemoveNotificationHandler, ClearNotificationHandlers and Raise may be called from different tasks.
+// Setting Args and calling Raise must be done by ONE task only (the args stream is not protected).
 FUNCTION_BLOCK T_Notification
 VAR_GENERIC CONSTANT
     MaxHandlers : UDINT := 5;
 END_VAR
 EXTENDS T_Object IMPLEMENTS I_Notification
 VAR
-	NotificationtHandlers : T_ListOfNotificationHandlers<MaxHandlers>;
+	NotificationHandlers          : T_ListOfNotificationHandlers<MaxHandlers>;
     NotificationArgs              : T_Stream(StreamLength := 8);
     InhibitNoHandlersErrorMessage : BOOL;
+    CriticalSection               : FB_IecCriticalSection; // protects NotificationHandlers
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -19,26 +22,71 @@ END_VAR
     </Implementation>
     <Folder Name="Methods" Id="{b30ccf79-62ad-46da-a613-c3db6aa14265}" />
     <Folder Name="Properties" Id="{376ef0d4-0330-4112-ac16-061d4f2c6035}" />
+    <Method Name="_Lock" Id="{334a4ee8-94cc-4e3c-b5c3-3b1736888497}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PRIVATE _Lock : BOOL // TRUE if the critical section was entered - pass the result to _Unlock
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// If the critical section failed to initialise (seen after some online changes) carry on unprotected,
+// which is how this block behaved before it was protected
+IF CriticalSection.hrInit = S_OK THEN
+    _Lock := CriticalSection.Enter();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="_Unlock" Id="{1a7d3306-9b0b-4f21-8ff4-d76bf01079c5}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PRIVATE _Unlock
+VAR_INPUT
+    Locked : BOOL; // result of _Lock
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Locked THEN
+    CriticalSection.Leave();
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="AddNotificationHandler" Id="{bad47bb4-23ca-4961-a375-b50fdcef3f1a}" FolderPath="Methods\">
       <Declaration><![CDATA[METHOD AddNotificationHandler : I_Notification
 VAR_INPUT
     Handler : I_NotificationHandler;
 END_VAR
+VAR
+    Locked : BOOL;
+    Full   : BOOL;
+END_VAR
 VAR_INST
 	fullMessage : T_MaxString;
 END_VAR]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF NotificationtHandlers.Full THEN
-	fullMessage := F_FormatStringEx2('%s - %s', _Name, 'Max notifications exceeded - Increase MaxItems');
+        <ST><![CDATA[AddNotificationHandler := THIS^;
+
+IF Handler = 0 THEN
+    RETURN; // a null handler would only use up a slot
+END_IF
+
+Locked := _Lock();
+
+// A handler is only added once, so it is notified once per Raise however many times it is added
+IF NOT NotificationHandlers.HandlerInList(HandlerToFind := Handler) THEN
+	IF NotificationHandlers.Full THEN
+		Full := TRUE;
+	ELSE
+		NotificationHandlers.AddHandler(Handler);
+		InhibitNoHandlersErrorMessage := FALSE; // warn again if the notification is raised after all handlers are removed
+	END_IF
+END_IF
+
+_Unlock(Locked);
+
+IF Full THEN
+	fullMessage := F_FormatStringEx2('%s - %s', _Name, 'Max notification handlers exceeded - Increase MaxHandlers');
 	_Message.CreateEx(TC_EVENTS.PLC_Exceptions.LogError, _Source);
 	_Message.ipArguments.AddString(fullMessage);
 	_Message.Send(0);
 	_Message.Release();
-ELSE
-	NotificationtHandlers.AddHandler(Handler);
 END_IF
-
-AddNotificationHandler := THIS^;
 ]]></ST>
       </Implementation>
     </Method>
@@ -57,9 +105,15 @@ END_VAR
     </Property>
     <Method Name="ClearNotificationHandlers" Id="{505e6c2b-db1c-4664-9c9e-5c68fcd6cf2b}" FolderPath="Methods\">
       <Declaration><![CDATA[METHOD ClearNotificationHandlers : I_Notification
+VAR
+    Locked : BOOL;
+END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[NotificationtHandlers.Clear();
+        <ST><![CDATA[Locked := _Lock();
+NotificationHandlers.Clear();
+_Unlock(Locked);
+
 ClearNotificationHandlers := THIS^;
 ]]></ST>
       </Implementation>
@@ -67,16 +121,33 @@ ClearNotificationHandlers := THIS^;
     <Method Name="Raise" Id="{96b98869-baef-4dec-8667-b534757ed3a1}" FolderPath="Methods\">
       <Declaration><![CDATA[METHOD Raise
 VAR
-    Handler : I_NotificationHandler;
-    i       : UDINT;
+    Handlers     : ARRAY[0..MaxHandlers - 1] OF I_NotificationHandler; // snapshot of the handler list
+    HandlerCount : UDINT;
+    Locked       : BOOL;
+    i            : UDINT;
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF NotificationtHandlers.Count > 0 THEN
-    FOR i := 0 TO NotificationtHandlers.Count - 1 DO
-        Handler := NotificationtHandlers.GetHandler(i);
-        IF Handler <> 0 THEN
-            Handler.RaiseNotification(NotificationArgs := NotificationArgs);
+        <ST><![CDATA[// Take a snapshot of the handlers, so handlers can be added or removed (by another task, or by a handler
+// while it is being notified) without a handler being skipped or notified twice.
+// The lock is NOT held while handlers are notified, so a handler may safely add or remove itself.
+Locked := _Lock();
+
+HandlerCount := NotificationHandlers.Count;
+
+IF HandlerCount > 0 THEN
+    FOR i := 0 TO HandlerCount - 1 DO
+        Handlers[i] := NotificationHandlers.GetHandler(i);
+    END_FOR
+END_IF
+
+_Unlock(Locked);
+
+IF HandlerCount > 0 THEN
+    FOR i := 0 TO HandlerCount - 1 DO
+        IF Handlers[i] <> 0 THEN
+            NotificationArgs.SetReadPosition(0); // every handler sees the args from the start
+            Handlers[i].RaiseNotification(NotificationArgs := NotificationArgs);
         END_IF
     END_FOR
 ELSIF NOT InhibitNoHandlersErrorMessage THEN
@@ -98,9 +169,15 @@ NotificationArgs.Clear(); // to leave event args empty for next time event is ra
 VAR_INPUT
     Handler : I_NotificationHandler;
 END_VAR
+VAR
+    Locked : BOOL;
+END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[NotificationtHandlers.RemoveHandler(Handler);
+        <ST><![CDATA[Locked := _Lock();
+NotificationHandlers.RemoveHandler(Handler);
+_Unlock(Locked);
+
 RemoveNotificationHandler := THIS^;
 ]]></ST>
       </Implementation>

@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_TStreamAddReadArgType" Id="{edcb306c-ae30-4983-8ff7-fab404c60d27}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Add and read an arg type id'}
+{attribute 'Category' := 'tcl_BaseClasses/Stream/With Arg Type Checking'}
+FUNCTION_BLOCK FB_Test_TStreamAddReadArgType EXTENDS FB_TclTestBase
+VAR
+    Stream  : T_Stream(StreamLength := 2);
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Stream.Init(2);
+
+// Act
+Stream.SetNextArgTypeId(E_ArgTypeId.Type_LINT);
+
+// Assert
+IF NOT CheckEqual_LINT(Stream.WritePosition, 2, 'Stream.WritePosition after SetNextArgTypeId') THEN RETURN; END_IF
+
+Stream.SetReadPosition(0);
+IF NOT CheckEqual_ArgType(Stream.GetNextArgTypeId(), E_ArgTypeId.Type_LINT, 'Stream.GetNextArgTypeId()') THEN RETURN; END_IF
+IF NOT CheckEqual_LINT(Stream.ReadPosition, 2, 'Stream.ReadPosition after GetNextArgTypeId') THEN RETURN; END_IF
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

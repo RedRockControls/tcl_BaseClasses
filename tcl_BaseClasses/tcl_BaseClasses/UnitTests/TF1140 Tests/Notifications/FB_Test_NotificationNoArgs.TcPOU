@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_NotificationNoArgs" Id="{9a907c1a-c992-4369-b4a5-cf96294ee042}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Notification without args is raised'}
+{attribute 'Category' := 'tcl_BaseClasses/Notifications'}
+FUNCTION_BLOCK FB_Test_NotificationNoArgs EXTENDS FB_NotificationTestBase
+VAR
+    Notification : T_Notification<5>;
+    Handler      : T_NotificationHandler;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Handler.NotificationQueueingEnabled := FALSE;
+Drain(Handler);
+Notification.ClearNotificationHandlers().AddNotificationHandler(Handler);
+
+// Act
+Notification.Raise();
+
+// Assert
+IF NOT Check(Handler.IsRaised(), 'IsRaised() returned FALSE') THEN RETURN; END_IF
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

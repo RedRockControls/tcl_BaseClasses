@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_TStreamBufferResizes" Id="{f904aa65-e7e6-4b55-9701-c7ed0ffb6829}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Stream buffer grows to hold the data'}
+{attribute 'Category' := 'tcl_BaseClasses/Stream/General'}
+FUNCTION_BLOCK FB_Test_TStreamBufferResizes EXTENDS FB_TclTestBase
+VAR
+    Stream  : T_Stream(StreamLength := 2);
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Stream.Init(2);
+
+// Act
+Stream.Add_INT(1234);
+Stream.Add_INT(1235);
+Stream.Add_INT(1236);
+Stream.Add_INT(1237);
+
+// Assert
+IF NOT CheckEqual_LINT(Stream.WritePosition, 8, 'Stream.WritePosition') THEN RETURN; END_IF
+IF NOT Check(Stream.StreamLength >= Stream.WritePosition, 'Stream.StreamLength is smaller than the data written') THEN RETURN; END_IF
+
+Stream.SetReadPosition(0);
+
+IF NOT CheckEqual_LINT(Stream.Read_INT(), 1234, 'Stream.Read_INT()') THEN RETURN; END_IF
+IF NOT CheckEqual_LINT(Stream.ReadPosition, 2, 'Stream.ReadPosition') THEN RETURN; END_IF
+IF NOT CheckEqual_LINT(Stream.Read_INT(), 1235, 'Stream.Read_INT() 2nd value') THEN RETURN; END_IF
+IF NOT CheckEqual_LINT(Stream.Read_INT(), 1236, 'Stream.Read_INT() 3rd value') THEN RETURN; END_IF
+IF NOT CheckEqual_LINT(Stream.Read_INT(), 1237, 'Stream.Read_INT() 4th value') THEN RETURN; END_IF
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

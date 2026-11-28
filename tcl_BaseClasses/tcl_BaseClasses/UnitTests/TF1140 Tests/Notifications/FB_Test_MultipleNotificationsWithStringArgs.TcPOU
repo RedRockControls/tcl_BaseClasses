@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_MultipleNotificationsWithStringArgs" Id="{94e653ed-b328-4ca0-ba58-da593795cf3d}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'With queueing, each notification keeps its own args'}
+{attribute 'Category' := 'tcl_BaseClasses/Notifications'}
+FUNCTION_BLOCK FB_Test_MultipleNotificationsWithStringArgs EXTENDS FB_NotificationTestBase
+VAR
+    Notification : T_Notification<5>;
+    Handler      : T_NotificationHandler;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Handler.NotificationQueueingEnabled := TRUE; // Notification queueing requires care to ensure all notifications are handled, so disabled by default!
+Drain(Handler);
+Notification.ClearNotificationHandlers().AddNotificationHandler(Handler);
+Notification.Args.Init(8);
+
+// Act
+Notification.Args.Clear().Add_INT(1234).Add_STRING('String1');
+Notification.Raise();
+
+Notification.Args.Clear().Add_INT(5678).Add_STRING('String2');
+Notification.Raise();
+
+// Assert
+IF NOT CheckEqual_DINT(Handler.NotificationCount, 2, 'NotificationCount after 2 raises') THEN RETURN; END_IF
+
+IF NOT Check(Handler.IsRaised(), '1st IsRaised() returned FALSE') THEN RETURN; END_IF
+IF NOT CheckEqual_DINT(Handler.NotificationCount, 1, 'NotificationCount after 1st IsRaised()') THEN RETURN; END_IF
+IF NOT CheckEqual_LINT(Handler.Args.Read_INT(), 1234, '1st notification INT arg') THEN RETURN; END_IF
+IF NOT CheckEqual_STRING(Handler.Args.Read_STRING(), 'String1', '1st notification STRING arg') THEN RETURN; END_IF
+
+IF NOT Check(Handler.IsRaised(), '2nd IsRaised() returned FALSE') THEN RETURN; END_IF
+IF NOT CheckEqual_DINT(Handler.NotificationCount, 0, 'NotificationCount after 2nd IsRaised()') THEN RETURN; END_IF
+IF NOT CheckEqual_LINT(Handler.Args.Read_INT(), 5678, '2nd notification INT arg') THEN RETURN; END_IF
+IF NOT CheckEqual_STRING(Handler.Args.Read_STRING(), 'String2', '2nd notification STRING arg') THEN RETURN; END_IF
+
+IF NOT Check(NOT Handler.IsRaised(), 'IsRaised() still TRUE after all handled') THEN RETURN; END_IF
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

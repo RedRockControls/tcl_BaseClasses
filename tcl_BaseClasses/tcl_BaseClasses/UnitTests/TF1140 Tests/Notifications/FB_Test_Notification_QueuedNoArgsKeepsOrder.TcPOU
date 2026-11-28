@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_Notification_QueuedNoArgsKeepsOrder" Id="{e79c4f0d-fda9-4d65-9206-a9ecd9744223}" SpecialFunc="None">
+    <Declaration><![CDATA[// Fault: with queueing enabled, a notification without args stored no length header, so later
+// notifications were handed the wrong args (and the last read beyond the data written).
+{attribute 'Name' := 'Queued notifications without args keep args in order'}
+{attribute 'Category' := 'tcl_BaseClasses/Notifications'}
+FUNCTION_BLOCK FB_Test_Notification_QueuedNoArgsKeepsOrder EXTENDS FB_NotificationTestBase
+VAR
+    Notification : T_Notification<5>;
+    Handler      : T_NotificationHandler;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Handler.NotificationQueueingEnabled := TRUE;
+Drain(Handler);
+Notification.ClearNotificationHandlers().AddNotificationHandler(Handler);
+
+// Act: raise with args, without args, then with args again, before handling any of them
+Notification.Args.Clear().Add_INT(1);
+Notification.Raise();
+
+Notification.Raise(); // no args
+
+Notification.Args.Clear().Add_INT(3);
+Notification.Raise();
+
+// Assert: each notification is handled with its own args
+IF NOT Check(Handler.IsRaised(), '1st IsRaised() returned FALSE') THEN RETURN; END_IF
+IF NOT CheckEqual_DINT(Handler.Args.Read_INT(), 1, '1st notification arg') THEN RETURN; END_IF
+
+IF NOT Check(Handler.IsRaised(), '2nd IsRaised() returned FALSE') THEN RETURN; END_IF
+IF NOT CheckEqual_DINT(UDINT_TO_DINT(Handler.Args.WritePosition), 0, '2nd notification (no args) byte count') THEN RETURN; END_IF
+
+IF NOT Check(Handler.IsRaised(), '3rd IsRaised() returned FALSE') THEN RETURN; END_IF
+IF NOT CheckEqual_DINT(Handler.Args.Read_INT(), 3, '3rd notification arg') THEN RETURN; END_IF
+
+IF NOT Check(NOT Handler.IsRaised(), 'IsRaised() still TRUE after all notifications handled') THEN RETURN; END_IF
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_NotificationHandler_SustainedLoadBoundedMemory" Id="{2a9f20bf-f7ed-4a0c-8a43-aeaaa71721e9}" SpecialFunc="None">
+    <Declaration><![CDATA[// Fault: the handler only emptied its args buffer when every notification had been handled. If the queue
+// never empties, the buffer grows on every notification until router memory runs out.
+{attribute 'Name' := 'Queue buffer stays bounded under sustained load'}
+{attribute 'Category' := 'tcl_BaseClasses/Notifications'}
+FUNCTION_BLOCK FB_Test_NotificationHandler_SustainedLoadBoundedMemory EXTENDS FB_NotificationTestBase
+VAR
+    Notification : T_Notification<5>;
+    Handler      : T_NotificationHandler;
+    i            : INT;
+    BufferLength : UDINT;
+END_VAR
+VAR CONSTANT
+    ITERATIONS        : INT   := 200;
+    MAX_BUFFER_LENGTH : UDINT := 256; // 3 queued notifications need ~24 bytes; today's code reaches ~1600
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Handler.NotificationQueueingEnabled := TRUE;
+Drain(Handler);
+Notification.ClearNotificationHandlers().AddNotificationHandler(Handler);
+
+// Keep two notifications queued, so the handler's queue never becomes empty
+Notification.Args.Clear().Add_INT(0);
+Notification.Raise();
+Notification.Args.Clear().Add_INT(1);
+Notification.Raise();
+
+// Act: raise one and handle one, many times
+FOR i := 2 TO ITERATIONS + 1 DO
+    Notification.Args.Clear().Add_INT(i);
+    Notification.Raise();
+
+    IF NOT Check(Handler.IsRaised(), 'IsRaised() returned FALSE during sustained load') THEN RETURN; END_IF
+    IF NOT CheckEqual_DINT(Handler.Args.Read_INT(), i - 2, 'Queued notification arg out of order') THEN RETURN; END_IF
+END_FOR
+
+// Assert: the internal args buffer has not grown with the number of notifications
+// (read-only access to an internal variable - TwinCAT allows this, static analysis rule SA0102 flags it)
+BufferLength := Handler.Args_LocalCopy.StreamLength;
+
+IF NOT CheckEqual_DINT(Handler.NotificationCount, 2, 'Notifications still queued') THEN RETURN; END_IF
+IF NOT Check(BufferLength <= MAX_BUFFER_LENGTH,
+             CONCAT('Queue buffer grew without limit - length now ', UDINT_TO_STRING(BufferLength))) THEN RETURN; END_IF
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

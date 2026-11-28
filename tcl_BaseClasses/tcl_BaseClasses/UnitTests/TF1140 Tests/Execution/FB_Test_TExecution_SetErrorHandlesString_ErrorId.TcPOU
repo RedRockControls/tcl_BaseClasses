@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_TExecution_SetErrorHandlesString_ErrorId" Id="{61ed0914-0743-45f0-a92a-20ca89ce9846}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'SetError stores the error message'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution'}
+FUNCTION_BLOCK FB_Test_TExecution_SetErrorHandlesString_ErrorId EXTENDS FB_TclTestBase
+VAR
+    Execution : T_Execution;
+    ErrorMsg  : STRING := 'Expected error message';
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution.Clear();
+
+// Act
+Execution.Start();
+Execution.SetBusy();
+Execution.SetError(ErrorMsg);
+
+// Assert
+IF NOT CheckEqual_STRING(Execution.ErrorMsg, 'Expected error message', 'Execution.ErrorMsg is incorrect') THEN RETURN; END_IF
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -8,7 +8,7 @@
     <WriteProductVersion>true</WriteProductVersion>
     <GenerateTpy>false</GenerateTpy>
     <Name>UnitTests</Name>
-    <ProgramVersion>3.1.4026.25</ProgramVersion>
+    <ProgramVersion>3.1.4026.28</ProgramVersion>
     <Application>{ce60c475-9233-4614-b182-57a1f93112b1}</Application>
     <TypeSystem>{d5951638-126e-46ca-bad8-adb8d67ba2cb}</TypeSystem>
     <Implicit_Task_Info>{3eb67118-fb29-4a32-9417-86d4eba1f8ea}</Implicit_Task_Info>
@@ -24,195 +24,226 @@
     <Compile Include="PlcTask.TcTTO">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="TF1140 Tests\Common\FB_TclTestBase.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Execution Result Aggregate\FB_Test_AggregateResult_Aborted.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Execution Result Aggregate\FB_Test_AggregateResult_Aborting.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Execution Result Aggregate\FB_Test_AggregateResult_Busy.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Execution Result Aggregate\FB_Test_AggregateResult_Done.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Execution Result Aggregate\FB_Test_AggregateResult_Error.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Execution Result Aggregate\FB_Test_AggregateResult_ErrorMsg.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Execution Result Aggregate\FB_Test_AggregateResult_Ready.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Execution Result Aggregate\FB_Test_AggregateResult_Starting.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Execution\FB_Test_TExecutionWhenBusy_Abort_SelectsAborting.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Execution\FB_Test_TExecutionWhenBusy_SetDone_SetsDone.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Execution\FB_Test_TExecutionWhenReady_Start_SelectsStarting.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Execution\FB_Test_TExecution_SetErrorHandlesString_ErrorId.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Functions\FB_Test_ErrorIdToString.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Functions\FB_Test_F_DINT_TO_UDINT_Conversion.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Functions\FB_Test_F_Equals.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Functions\FB_Test_F_NotEqual.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Functions\FB_Test_F_UDINT_TO_DINT_Conversion.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Logger\FB_Test_TLogger_LogCritical.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Logger\FB_Test_TLogger_LogDebug.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Logger\FB_Test_TLogger_LogError.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Logger\FB_Test_TLogger_LogInfo.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Logger\FB_Test_TLogger_LogWarning.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Notifications\FB_NotificationTestBase.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Notifications\FB_Test_MultipleNotificationsWithStringArgs.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Notifications\FB_Test_NotificationCountWithQueueingEnabled.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Notifications\FB_Test_NotificationHandler_QueueCappedAtMax.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Notifications\FB_Test_NotificationHandler_SustainedLoadBoundedMemory.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Notifications\FB_Test_NotificationHandler_UnqueuedKeepsLatestArgs.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Notifications\FB_Test_NotificationNoArgs.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Notifications\FB_Test_NotificationWithLrealArg.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Notifications\FB_Test_NotificationWithStringArg.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Notifications\FB_Test_Notification_DuplicateHandlerNotifiedOnce.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Notifications\FB_Test_Notification_HandlerReadingArgsDoesNotAffectOthers.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Notifications\FB_Test_Notification_HandlerRemovedDuringRaise.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Notifications\FB_Test_Notification_NullHandlerIgnored.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Notifications\FB_Test_Notification_QueuedNoArgsKeepsOrder.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Notifications\Helpers\FB_ArgsReadingHandler.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Notifications\Helpers\FB_SelfRemovingHandler.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\General\FB_Test_TStreamBufferResizes.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Alignment Checks\FB_Test_TStreamAddReadArgType_CheckAlignment.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Alignment Checks\FB_Test_TStreamAdd_Read_BLOB_CheckAlignment.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Alignment Checks\FB_Test_TStreamAdd_Read_DINT_CheckAlignment.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Alignment Checks\FB_Test_TStreamAdd_Read_INT_CheckAlignment.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Alignment Checks\FB_Test_TStreamAdd_Read_LINT_CheckAlignment.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Alignment Checks\FB_Test_TStreamAdd_Read_LREAL_CheckAlignment.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Alignment Checks\FB_Test_TStreamAdd_Read_PVOID_CheckAlignment.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Alignment Checks\FB_Test_TStreamAdd_Read_REAL_CheckAlignment.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Alignment Checks\FB_Test_TStreamAdd_Read_UDINT_CheckAlignment.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Alignment Checks\FB_Test_TStreamAdd_Read_UINT_CheckAlignment.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Alignment Checks\FB_Test_TStreamAdd_Read_ULINT_CheckAlignment.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Arg Type Checking\FB_Test_TStreamAddReadArgType.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Arg Type Checking\FB_Test_TStreamAdd_Read_BLOB.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Arg Type Checking\FB_Test_TStreamAdd_Read_BOOL.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Arg Type Checking\FB_Test_TStreamAdd_Read_BYTE.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Arg Type Checking\FB_Test_TStreamAdd_Read_DINT.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Arg Type Checking\FB_Test_TStreamAdd_Read_INT.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Arg Type Checking\FB_Test_TStreamAdd_Read_LINT.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Arg Type Checking\FB_Test_TStreamAdd_Read_LREAL.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Arg Type Checking\FB_Test_TStreamAdd_Read_PVOID.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Arg Type Checking\FB_Test_TStreamAdd_Read_REAL.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Arg Type Checking\FB_Test_TStreamAdd_Read_STRING.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Arg Type Checking\FB_Test_TStreamAdd_Read_Short_STRING.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Arg Type Checking\FB_Test_TStreamAdd_Read_T_MaxString.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Arg Type Checking\FB_Test_TStreamAdd_Read_UDINT.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Arg Type Checking\FB_Test_TStreamAdd_Read_UINT.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\With Arg Type Checking\FB_Test_TStreamAdd_Read_ULINT.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="POUs\MAIN.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Assertions\Test_AssertEquals_STRING.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Execution Result Aggregate\Test_AggregateResult_Aborted.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Execution Result Aggregate\Test_AggregateResult_Ready.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Execution Result Aggregate\Test_AggregateResult_Busy.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Execution Result Aggregate\Test_AggregateResult_Done.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Execution Result Aggregate\Test_AggregateResult_Error.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Execution Result Aggregate\Test_AggregateResult_ErrorMsg.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Execution Result Aggregate\Test_AggregateResult_Starting.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Execution Result Aggregate\Test_AggregateResult_Aborting.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Execution\Test_TExecutionWhenBusy_Abort_SelectsAborting.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Execution\Test_TExecutionWhenBusy_SetDone_SetsDone.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Execution\Test_TExecutionWhenReady_Start_SelectsStarting.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Execution\Test_TExecution_SetErrorHandlesString_ErrorId.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Functions\Test_ErrorIdToString.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Functions\Test_F_DINT_TO_UDINT_Conversion.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Functions\Test_F_Equals.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Functions\Test_F_NotEqual.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Functions\Test_F_UDINT_TO_DINT_Conversion.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Logger\Test_TLogger_LogCritical.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Logger\Test_TLogger_LogError.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Logger\Test_TLogger_LogWarning.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Logger\Test_TLogger_LogInfo.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Logger\Test_TLogger_LogDebug.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Notifications\Test_MultipleNotificationsWithStringArgs.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Notifications\Test_NotificationCountWithQueueingEnabled.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Notifications\Test_NotificationHandlerOnlyAddedOnce.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Notifications\Test_NotificationNoArgs.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Notifications\Test_NotificationWithStringArg.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Notifications\Test_NotificationWithLrealArg.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\General\Test_TStreamBufferResizes.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With alignment checks\Test_TStreamAddReadArgType_CheckAlignment.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With alignment checks\Test_TStreamAdd_Read_BLOB_CheckAlignment.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With alignment checks\Test_TStreamAdd_Read_DINT_CheckAlignment.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With alignment checks\Test_TStreamAdd_Read_INT_CheckAlignment.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With alignment checks\Test_TStreamAdd_Read_LINT_CheckAlignment.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With alignment checks\Test_TStreamAdd_Read_LREAL_CheckAlignment.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With alignment checks\Test_TStreamAdd_Read_PVOID_CheckAlignment.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With alignment checks\Test_TStreamAdd_Read_REAL_CheckAlignment.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With alignment checks\Test_TStreamAdd_Read_UDINT_CheckAlignment.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With alignment checks\Test_TStreamAdd_Read_UINT_CheckAlignment.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With alignment checks\Test_TStreamAdd_Read_ULINT_CheckAlignment.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With Arg Type Checking\Test_TStreamAddReadArgType.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With Arg Type Checking\Test_TStreamAdd_Read_BLOB.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With Arg Type Checking\Test_TStreamAdd_Read_BOOL.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With Arg Type Checking\Test_TStreamAdd_Read_BYTE.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With Arg Type Checking\Test_TStreamAdd_Read_DINT.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With Arg Type Checking\Test_TStreamAdd_Read_INT.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With Arg Type Checking\Test_TStreamAdd_Read_LINT.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With Arg Type Checking\Test_TStreamAdd_Read_LREAL.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With Arg Type Checking\Test_TStreamAdd_Read_PVOID.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With Arg Type Checking\Test_TStreamAdd_Read_REAL.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With Arg Type Checking\Test_TStreamAdd_Read_Short_STRING.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With Arg Type Checking\Test_TStreamAdd_Read_STRING.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With Arg Type Checking\Test_TStreamAdd_Read_T_MaxString.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With Arg Type Checking\Test_TStreamAdd_Read_UDINT.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With Arg Type Checking\Test_TStreamAdd_Read_UINT.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Unit Tests\Stream\With Arg Type Checking\Test_TStreamAdd_Read_ULINT.TcPOU">
       <SubType>Code</SubType>
     </Compile>
   </ItemGroup>
   <ItemGroup>
     <Folder Include="GVLs" />
-    <Folder Include="Unit Tests" />
+    <Folder Include="TF1140 Tests" />
+    <Folder Include="TF1140 Tests\Common" />
+    <Folder Include="TF1140 Tests\Execution" />
+    <Folder Include="TF1140 Tests\Execution Result Aggregate" />
+    <Folder Include="TF1140 Tests\Functions" />
+    <Folder Include="TF1140 Tests\Logger" />
+    <Folder Include="TF1140 Tests\Notifications" />
+    <Folder Include="TF1140 Tests\Notifications\Helpers" />
+    <Folder Include="TF1140 Tests\Stream" />
+    <Folder Include="TF1140 Tests\Stream\General" />
+    <Folder Include="TF1140 Tests\Stream\With Alignment Checks" />
+    <Folder Include="TF1140 Tests\Stream\With Arg Type Checking" />
     <Folder Include="POUs" />
-    <Folder Include="Unit Tests\Execution" />
-    <Folder Include="Unit Tests\Execution Result Aggregate" />
-    <Folder Include="Unit Tests\Functions" />
-    <Folder Include="Unit Tests\Logger" />
-    <Folder Include="Unit Tests\Assertions" />
-    <Folder Include="Unit Tests\Notifications" />
-    <Folder Include="Unit Tests\Stream" />
-    <Folder Include="Unit Tests\Stream\General" />
-    <Folder Include="Unit Tests\Stream\With alignment checks" />
-    <Folder Include="Unit Tests\Stream\With Arg Type Checking" />
   </ItemGroup>
   <ItemGroup>
     <PlaceholderReference Include="Tc2_Standard">
@@ -235,6 +266,10 @@
       <DefaultResolution>Tc3_Module, * (Beckhoff Automation GmbH)</DefaultResolution>
       <Namespace>Tc3_Module</Namespace>
     </PlaceholderReference>
+    <PlaceholderReference Include="Tc3_PlcTestFramework">
+      <DefaultResolution>Tc3_PlcTestFramework, * (Beckhoff Automation GmbH)</DefaultResolution>
+      <Namespace>Tc3_PlcTestFramework</Namespace>
+    </PlaceholderReference>
     <PlaceholderReference Include="tcl_BaseClasses">
       <DefaultResolution>tcl_BaseClasses, * (Red Rock Controls Limited)</DefaultResolution>
       <Namespace>tcl_BaseClasses</Namespace>
@@ -243,20 +278,11 @@
       <DefaultResolution>tcl_StringUtils, * (Red Rock Controls Limited)</DefaultResolution>
       <Namespace>tcl_StringUtils</Namespace>
     </PlaceholderReference>
-    <PlaceholderReference Include="tcl_UnitTestLibrary">
-      <DefaultResolution>tcl_UnitTestLibrary, * (Red Rock Controls Limited)</DefaultResolution>
-      <Namespace>tcl_UnitTestLibrary</Namespace>
-    </PlaceholderReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="UnitTests.tmc">
       <SubType>Content</SubType>
     </None>
-  </ItemGroup>
-  <ItemGroup>
-    <PlaceholderResolution Include="tcl_UnitTestLibrary">
-      <Resolution>tcl_UnitTestLibrary, * (Red Rock Controls Limited)</Resolution>
-    </PlaceholderResolution>
   </ItemGroup>
   <ProjectExtensions>
     <PlcProjectOptions>

@@ -50,3 +50,5 @@ tchmipublish.journal.json
 **/*.js.map
 
 *.~u
+tcl_BaseClasses/tcl_BaseClasses/_backup_2026-11-27_notification_fixes
+tcl_BaseClasses/tcl_BaseClasses/_backup_2026-11-27_tf1140_conversion

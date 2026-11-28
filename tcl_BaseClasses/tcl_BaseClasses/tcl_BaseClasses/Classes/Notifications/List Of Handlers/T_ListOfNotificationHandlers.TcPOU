@@ -23,7 +23,7 @@ END_VAR
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[IF _Count < MaxItems THEN
-	Items[Count] := Handler;
+	Items[_Count] := Handler;
 	F_Inc(_Count);
 END_IF]]></ST>
       </Implementation>
@@ -140,6 +140,7 @@ IF HandlerFound THEN
 		END_FOR
 		
     END_IF
+    Items[LastHandlerIndex] := 0; // don't leave a stale reference beyond the end of the list
     _Count := _Count - 1;
 
 END_IF

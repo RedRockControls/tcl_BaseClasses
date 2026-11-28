@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_Notification_DuplicateHandlerNotifiedOnce" Id="{9327f5ad-f07b-4e95-b387-d4f9505d46f8}" SpecialFunc="None">
+    <Declaration><![CDATA[// Fault: AddNotificationHandler did not check for duplicates, so a handler added twice was notified twice per Raise.
+// The old Test_NotificationHandlerOnlyAddedOnce did not catch this because queueing was disabled.
+{attribute 'Name' := 'A handler added twice is notified once'}
+{attribute 'Category' := 'tcl_BaseClasses/Notifications'}
+FUNCTION_BLOCK FB_Test_Notification_DuplicateHandlerNotifiedOnce EXTENDS FB_NotificationTestBase
+VAR
+    Notification : T_Notification<5>;
+    Handler      : T_NotificationHandler;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange: queueing enabled, so a second notification would be counted rather than discarded
+Handler.NotificationQueueingEnabled := TRUE;
+Drain(Handler);
+
+Notification.ClearNotificationHandlers()
+    .AddNotificationHandler(Handler)
+    .AddNotificationHandler(Handler);
+
+// Act
+Notification.Raise();
+
+// Assert
+IF NOT CheckEqual_DINT(Handler.NotificationCount, 1, 'NotificationCount after one Raise') THEN RETURN; END_IF
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

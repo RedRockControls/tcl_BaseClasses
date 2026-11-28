@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_AggregateResult_Done" Id="{6eb9f7a6-8d47-4687-829b-7eaa1b45e15e}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'Aggregate is Done only when all results are done'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution Result Aggregate'}
+FUNCTION_BLOCK FB_Test_AggregateResult_Done EXTENDS FB_TclTestBase
+VAR
+    ResultAggregate : T_ResultAggregate;
+    Execution1      : T_Execution;
+    Execution2      : T_Execution;
+    Execution3      : T_Execution;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution1.Clear();
+Execution2.Clear();
+Execution3.Clear();
+
+ResultAggregate.Clear();
+ResultAggregate.AddResult(Execution1);
+ResultAggregate.AddResult(Execution2);
+ResultAggregate.AddResult(Execution3);
+
+// Act 1
+Execution1.Start();
+Execution1.SetBusy();
+Execution1.SetDone();
+
+Execution2.Start();
+Execution2.SetBusy();
+Execution2.SetDone();
+
+// Assert 1
+IF NOT Check(NOT ResultAggregate.Done,
+             'ResultAggregate.Done is TRUE with Execution3 not done') THEN RETURN; END_IF
+
+// Act 2
+Execution3.Start();
+Execution3.SetBusy();
+Execution3.SetDone();
+
+// Assert 2
+IF NOT Check(ResultAggregate.Done,
+             'ResultAggregate.Done is FALSE with all executions done') THEN RETURN; END_IF
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

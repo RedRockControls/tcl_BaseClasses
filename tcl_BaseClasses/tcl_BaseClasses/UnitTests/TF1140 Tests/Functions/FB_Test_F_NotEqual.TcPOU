@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_F_NotEqual" Id="{f27f05d0-2a4f-4d75-af84-8b8c21a64eb0}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'F_NotEqual compares within a tolerance'}
+{attribute 'Category' := 'tcl_BaseClasses/Functions'}
+FUNCTION_BLOCK FB_Test_F_NotEqual EXTENDS FB_TclTestBase
+VAR
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF NOT Check(F_NotEqual(1.000_005, 1.000_003, 0.000_001), 'F_NotEqual does not return TRUE outside tolerance') THEN RETURN; END_IF
+IF NOT Check(NOT F_NotEqual(1.000_005, 1.000_004, 0.000_002), 'F_NotEqual does not return FALSE within tolerance') THEN RETURN; END_IF
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

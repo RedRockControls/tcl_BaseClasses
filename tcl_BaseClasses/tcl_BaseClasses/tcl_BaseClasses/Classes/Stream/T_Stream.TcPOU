@@ -19,37 +19,45 @@ END_VAR
     <Folder Name="Methods" Id="{3607c258-fd4e-0eca-0c2c-f6847ad6a5df}" />
     <Folder Name="Properties" Id="{0109ea30-a082-4efa-bae3-f69dc56d1ba2}" />
     <Method Name="_Resize" Id="{6eedcc64-a81c-456d-b6ba-eafb61d80242}" FolderPath="Methods\">
-      <Declaration><![CDATA[METHOD PRIVATE _Resize
+      <Declaration><![CDATA[METHOD PRIVATE _Resize : BOOL // TRUE if the buffer was resized, FALSE if out of memory (existing buffer left unchanged)
 VAR_INPUT
     NewStreamLength : UDINT;
     Preserve        : BOOL;
 END_VAR
-VAR_INST
+VAR
 	pNewBuffer : POINTER TO BYTE;
 END_VAR]]></Declaration>
       <Implementation>
         <ST><![CDATA[// Create a new, larger buffer...
 pNewBuffer := __NEW(BYTE, NewStreamLength);
 
-IF Preserve THEN
+IF pNewBuffer = 0 THEN
+    // Out of router memory: keep the existing buffer so the stream stays usable, and tell the caller not to write
+    RETURN;
+END_IF
+
+IF Preserve AND pBuffer <> 0 THEN
     // Initialise new buffer with contents of old buffer...
     MEMCPY(destAddr := pNewBuffer,
            srcAddr  := pBuffer,
-           n        := THIS^.StreamLength); // old buffer length!
+           n        := MIN(_StreamLength, NewStreamLength)); // old buffer length!
 END_IF
 
-THIS^._StreamLength := NewStreamLength; // Update to reflect new stream length - addded 15-09-2026
+_StreamLength := NewStreamLength; // Update to reflect new stream length - addded 15-09-2026
 
 // free the old buffer memory
-__DELETE(pBuffer);
+IF pBuffer <> 0 THEN
+    __DELETE(pBuffer);
+END_IF
 
 // point to new buffer memory...
 pBuffer := pNewBuffer;
+_Resize := TRUE;
 ]]></ST>
       </Implementation>
     </Method>
     <Method Name="_ResizeIfNecessary" Id="{4c85beec-fafd-0332-0264-65f3f9273dc7}" FolderPath="Methods\">
-      <Declaration><![CDATA[METHOD PRIVATE _ResizeIfNecessary
+      <Declaration><![CDATA[METHOD PRIVATE _ResizeIfNecessary : BOOL // TRUE if there is space for SpaceRequired bytes at the write position
 VAR_INPUT
     SpaceRequired : UDINT;
 END_VAR
@@ -58,10 +66,16 @@ VAR
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF _WritePosition + SpaceRequired > _StreamLength THEN
-    _Resize(NewStreamLength := _WritePosition + SpaceRequired,
-            Preserve        := TRUE);
+        <ST><![CDATA[IF _WritePosition + SpaceRequired <= _StreamLength THEN
+    _ResizeIfNecessary := TRUE;
+    RETURN;
 END_IF
+
+// Grow geometrically, so a stream that is appended to repeatedly is not reallocated (and copied) on every write
+NewSize := MAX(_StreamLength * 2, _WritePosition + SpaceRequired);
+
+_ResizeIfNecessary := _Resize(NewStreamLength := NewSize,
+                              Preserve        := TRUE);
 ]]></ST>
       </Implementation>
     </Method>
@@ -78,7 +92,10 @@ END_VAR
         <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
                               Alignment := 8);
 
-_ResizeIfNecessary(SpaceRequired := DINT_TO_UDINT(BlobToCopyFrom.diSize));
+IF NOT _ResizeIfNecessary(SpaceRequired := DINT_TO_UDINT(BlobToCopyFrom.diSize)) THEN
+    Add_BLOB := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
 
 MEMCPY(destAddr := pBuffer + _WritePosition,
        srcAddr  := BlobToCopyFrom.pValue,
@@ -100,7 +117,10 @@ VAR
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[_ResizeIfNecessary(SpaceRequired := SIZEOF(Value));
+        <ST><![CDATA[IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_BOOL := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
 
 pValue         := pBuffer + _WritePosition;
 pValue^        := Value;
@@ -120,7 +140,10 @@ VAR
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[_ResizeIfNecessary(SpaceRequired := SIZEOF(Value));
+        <ST><![CDATA[IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_BYTE := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
 
 pValue         := pBuffer + _WritePosition;
 pValue^        := Value;
@@ -141,7 +164,10 @@ END_VAR
         <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
                               Alignment := 8);
 
-_ResizeIfNecessary(SpaceRequired := DataLength);
+IF NOT _ResizeIfNecessary(SpaceRequired := DataLength) THEN
+    Add_DATA := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
 
 MEMCPY(destAddr := pBuffer + _WritePosition,
        srcAddr  := DataAddress,
@@ -168,7 +194,10 @@ END_VAR
         <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
                               Alignment := SIZEOF(Value));
 
-_ResizeIfNecessary(SpaceRequired := SIZEOF(Value));
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_DINT := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
 
 pValue         := pBuffer + _WritePosition;
 pValue^        := Value;
@@ -191,7 +220,10 @@ END_VAR
         <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
                               Alignment := SIZEOF(Value));
 
-_ResizeIfNecessary(SpaceRequired := SIZEOF(Value));
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_INT := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
 
 pValue         := pBuffer + _WritePosition;
 pValue^        := Value;
@@ -214,7 +246,10 @@ END_VAR
         <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
                               Alignment := SIZEOF(Value));
 
-_ResizeIfNecessary(SpaceRequired := SIZEOF(Value));
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_LINT := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
 
 pValue         := pBuffer + _WritePosition;
 pValue^        := Value;
@@ -237,7 +272,10 @@ END_VAR
         <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
                               Alignment := SIZEOF(Value));
 
-_ResizeIfNecessary(SpaceRequired := SIZEOF(Value));
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_LREAL := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
 
 pValue         := pBuffer + _WritePosition;
 pValue^        := Value;
@@ -260,7 +298,10 @@ END_VAR
         <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
                               Alignment := SIZEOF(Value));
 
-_ResizeIfNecessary(SpaceRequired := SIZEOF(Value));
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_PVOID := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
 
 pValue         := pBuffer + _WritePosition;
 pValue^        := Value;
@@ -283,7 +324,10 @@ END_VAR
         <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
                               Alignment := SIZEOF(Value));
 
-_ResizeIfNecessary(SpaceRequired := SIZEOF(Value));
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_REAL := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
 
 pValue         := pBuffer + _WritePosition;
 pValue^        := Value;
@@ -305,7 +349,10 @@ END_VAR
       <Implementation>
         <ST><![CDATA[StringSize := INT_TO_UDINT(LEN(Value) + 1);
 
-_ResizeIfNecessary(SpaceRequired := StringSize); // only storing the characters and the null termination byte
+IF NOT _ResizeIfNecessary(SpaceRequired := StringSize) THEN // only storing the characters and the null termination byte
+    Add_STRING := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
 
 MEMCPY(destAddr := pBuffer + _WritePosition,
        srcAddr  := ADR(Value),
@@ -331,7 +378,10 @@ END_VAR
         <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
                               Alignment := 8);
 
-_ResizeIfNecessary(SpaceRequired := StructureLength);
+IF NOT _ResizeIfNecessary(SpaceRequired := StructureLength) THEN
+    Add_STRUCT := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
 
 MEMCPY(destAddr := pBuffer + _WritePosition,
        srcAddr  := StructureAddress,
@@ -356,7 +406,10 @@ END_VAR
         <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
                               Alignment := SIZEOF(Value));
 
-_ResizeIfNecessary(SpaceRequired := SIZEOF(Value));
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_UDINT := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
 
 pValue         := pBuffer + _WritePosition;
 pValue^        := Value;
@@ -379,7 +432,10 @@ END_VAR
         <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
                               Alignment := SIZEOF(Value));
 
-_ResizeIfNecessary(SpaceRequired := SIZEOF(Value));
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_UINT := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
 
 pValue         := pBuffer + _WritePosition;
 pValue^        := Value;
@@ -402,7 +458,10 @@ END_VAR
         <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
                               Alignment := SIZEOF(Value));
 
-_ResizeIfNecessary(SpaceRequired := SIZEOF(Value));
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_ULINT := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
 
 pValue         := pBuffer + _WritePosition;
 pValue^        := Value;
@@ -425,7 +484,9 @@ END_VAR
       <Implementation>
         <ST><![CDATA[IF StreamToAppend <> 0 THEN
 
-    _ResizeIfNecessary(NumberOfBytesToAppend);
+    IF NOT _ResizeIfNecessary(SpaceRequired := NumberOfBytesToAppend) THEN
+        RETURN; // out of memory - nothing appended
+    END_IF
 
     MEMCPY(destAddr := pBuffer + _WritePosition,
            srcAddr  := StreamToAppend.BufferAddress + StreamToAppend.ReadPosition,
@@ -464,6 +525,41 @@ _ReadPosition  := 0;
 _WritePosition := 0;
 //pBuffer        := Buffer.pBuffer;
 Clear := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Compact" Id="{10cec556-5bd6-4ca1-aade-efea7ec57662}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Compact : I_StreamWriter // Discards data that has already been read, so a stream used as a queue does not grow without limit
+VAR
+    Shift     : UDINT;
+    Remaining : UDINT;
+END_VAR
+VAR CONSTANT
+    MAX_ALIGNMENT : UDINT := 8; // largest alignment used by any Add_/Read_ method
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _ReadPosition >= _WritePosition THEN
+    // Everything has been read
+    _ReadPosition  := 0;
+    _WritePosition := 0;
+ELSE
+    // Shift by whole multiples of MAX_ALIGNMENT, so every value stays on the same alignment boundary
+    Shift := _ReadPosition - (_ReadPosition MOD MAX_ALIGNMENT);
+
+    IF Shift > 0 THEN
+        Remaining := _WritePosition - Shift;
+
+        MEMMOVE(destAddr := pBuffer,
+                srcAddr  := pBuffer + Shift,
+                n        := Remaining);
+
+        _ReadPosition  := _ReadPosition - Shift;
+        _WritePosition := Remaining;
+    END_IF
+END_IF
+
+Compact := THIS^;
 ]]></ST>
       </Implementation>
     </Method>
@@ -869,7 +965,10 @@ END_VAR
         <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
                               Alignment := SIZEOF(Value));
 
-_ResizeIfNecessary(SpaceRequired := SIZEOF(Value));
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    SetNextArgTypeId := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
 
 pValue  := pBuffer + _WritePosition;
 pValue^ := Value;

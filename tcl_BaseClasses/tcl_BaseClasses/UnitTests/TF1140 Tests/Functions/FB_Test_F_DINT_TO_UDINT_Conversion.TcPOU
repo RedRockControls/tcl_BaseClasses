@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="FB_Test_F_DINT_TO_UDINT_Conversion" Id="{2511b613-d7b2-4122-ad2a-5d5ba8dd6759}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'Name' := 'F_DINT_TO_UDINT limits negative values to 0'}
+{attribute 'Category' := 'tcl_BaseClasses/Functions'}
+FUNCTION_BLOCK FB_Test_F_DINT_TO_UDINT_Conversion EXTENDS FB_TclTestBase
+VAR
+    InputValue     : DINT;
+    ConvertedValue : UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[InputValue     := DINT#-1;                      // out of range
+ConvertedValue := F_DINT_TO_UDINT(InputValue); // limit to smallest UDINT
+
+IF NOT CheckEqual_LINT(ConvertedValue, 0, 'F_DINT_TO_UDINT(-1)') THEN RETURN; END_IF
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>
