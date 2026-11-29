@@ -1,7 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="T_ResultAggregate" Id="{454a147b-6226-4993-b56f-2debc6963635}" SpecialFunc="None">
-    <Declaration><![CDATA[FUNCTION_BLOCK T_ResultAggregate IMPLEMENTS I_ExecutionResult
+    <Declaration><![CDATA[{attribute 'no_explicit_call' := 'do not call this POU directly'}
+FUNCTION_BLOCK T_ResultAggregate IMPLEMENTS I_ExecutionResult
 VAR
 	Results : ARRAY[0..RESULTS_UPPER_BOUND] OF I_ExecutionResult;
 	Count   : UINT;

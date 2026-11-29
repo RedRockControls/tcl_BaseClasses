@@ -1,0 +1,1085 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="T_Stream" Id="{7de9e7b4-a803-0786-2483-a2ef3055cb50}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK T_Stream IMPLEMENTS I_StreamWriter, I_StreamReader
+VAR
+    pBuffer       : POINTER TO BYTE;
+
+    _StreamLength  : UDINT := 4;
+    _ReadPosition  : UDINT;
+    _WritePosition : UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{3607c258-fd4e-0eca-0c2c-f6847ad6a5df}" />
+    <Folder Name="Properties" Id="{0109ea30-a082-4efa-bae3-f69dc56d1ba2}" />
+    <Method Name="_Resize" Id="{6eedcc64-a81c-456d-b6ba-eafb61d80242}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PRIVATE _Resize : BOOL // TRUE if the buffer was resized, FALSE if out of memory (existing buffer left unchanged)
+VAR_INPUT
+    NewStreamLength : UDINT;
+    Preserve        : BOOL;
+END_VAR
+VAR
+    pNewBuffer : POINTER TO BYTE;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Create a new, larger buffer...
+pNewBuffer := __NEW(BYTE, NewStreamLength);
+
+IF pNewBuffer = 0 THEN
+    // Out of router memory: keep the existing buffer so the stream stays usable, and tell the caller not to write
+    RETURN;
+END_IF
+
+IF Preserve AND pBuffer <> 0 THEN
+    // Initialise new buffer with contents of old buffer...
+    MEMCPY(destAddr := pNewBuffer,
+           srcAddr  := pBuffer,
+           n        := MIN(_StreamLength, NewStreamLength)); // old buffer length!
+END_IF
+
+_StreamLength := NewStreamLength; // Update to reflect new stream length - added 15-09-2026
+
+// free the old buffer memory
+IF pBuffer <> 0 THEN
+    __DELETE(pBuffer);
+END_IF
+
+// point to new buffer memory...
+pBuffer := pNewBuffer;
+_Resize := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="_ResizeIfNecessary" Id="{4c85beec-fafd-0332-0264-65f3f9273dc7}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PRIVATE _ResizeIfNecessary : BOOL // TRUE if there is space for SpaceRequired bytes at the write position
+VAR_INPUT
+    SpaceRequired : UDINT;
+END_VAR
+VAR
+    NewSize : UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _WritePosition + SpaceRequired <= _StreamLength THEN
+    _ResizeIfNecessary := TRUE;
+    RETURN;
+END_IF
+
+// Grow geometrically, so a stream that is appended to repeatedly is not reallocated (and copied) on every write
+NewSize := MAX(_StreamLength * 2, _WritePosition + SpaceRequired);
+
+_ResizeIfNecessary := _Resize(NewStreamLength := NewSize,
+                              Preserve        := TRUE);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Add_BLOB" Id="{eb34da3f-d27f-4e89-869e-adb85eec5235}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Add_BLOB : I_StreamWriter
+VAR_INPUT
+    BlobToCopyFrom : ANY;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
+                              Alignment := 8);
+
+IF NOT _ResizeIfNecessary(SpaceRequired := DINT_TO_UDINT(BlobToCopyFrom.diSize)) THEN
+    Add_BLOB := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
+
+MEMCPY(destAddr := pBuffer + _WritePosition,
+       srcAddr  := BlobToCopyFrom.pValue,
+       n        := DINT_TO_UDINT(BlobToCopyFrom.diSize));
+
+_WritePosition := _WritePosition + DINT_TO_UDINT(BlobToCopyFrom.diSize);
+
+Add_BLOB := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Add_BOOL" Id="{7beb3c3e-8d84-0c46-1458-1b7b92b63e30}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Add_BOOL : I_StreamWriter
+VAR_INPUT
+    Value : BOOL;
+END_VAR
+VAR
+    pValue : POINTER TO BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_BOOL := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
+
+pValue         := pBuffer + _WritePosition;
+pValue^        := Value;
+_WritePosition := _WritePosition + SIZEOF(Value);
+
+Add_BOOL := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Add_BYTE" Id="{030e1fb0-78e9-06d1-01fb-084ed99a7c86}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Add_BYTE : I_StreamWriter
+VAR_INPUT
+    Value : BYTE;
+END_VAR
+VAR
+    pValue : POINTER TO BYTE;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_BYTE := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
+
+pValue         := pBuffer + _WritePosition;
+pValue^        := Value;
+_WritePosition := _WritePosition + SIZEOF(Value);
+
+Add_BYTE := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Add_DATA" Id="{6824a155-ff5e-4701-aaad-bd72296ecb82}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Add_DATA : I_StreamWriter
+VAR_INPUT
+    DataAddress : PVOID;
+    DataLength  : UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
+                              Alignment := 8);
+
+IF NOT _ResizeIfNecessary(SpaceRequired := DataLength) THEN
+    Add_DATA := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
+
+MEMCPY(destAddr := pBuffer + _WritePosition,
+       srcAddr  := DataAddress,
+       n        := DataLength);
+
+_WritePosition := _WritePosition + DataLength;
+
+Add_DATA := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Add_DINT" Id="{31239b38-361b-0d3f-0af3-2f3ef2e9e59b}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Add_DINT : I_StreamWriter
+VAR_INPUT
+    Value : DINT;
+END_VAR
+VAR
+    pValue : POINTER TO DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
+                              Alignment := SIZEOF(Value));
+
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_DINT := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
+
+pValue         := pBuffer + _WritePosition;
+pValue^        := Value;
+_WritePosition := _WritePosition + SIZEOF(Value);
+
+Add_DINT := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Add_INT" Id="{f9865655-2cea-04b1-0a9e-c5b2fbf2b477}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Add_INT : I_StreamWriter
+VAR_INPUT
+    Value : INT;
+END_VAR
+VAR
+    pValue : POINTER TO INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
+                              Alignment := SIZEOF(Value));
+
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_INT := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
+
+pValue         := pBuffer + _WritePosition;
+pValue^        := Value;
+_WritePosition := _WritePosition + SIZEOF(Value);
+
+Add_INT := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Add_LINT" Id="{1820a32d-1cd7-0625-2cfd-f88d8a948838}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Add_LINT : I_StreamWriter
+VAR_INPUT
+    Value : LINT;
+END_VAR
+VAR
+    pValue : POINTER TO LINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
+                              Alignment := SIZEOF(Value));
+
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_LINT := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
+
+pValue         := pBuffer + _WritePosition;
+pValue^        := Value;
+_WritePosition := _WritePosition + SIZEOF(Value);
+
+Add_LINT := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Add_LREAL" Id="{2d9ba739-a603-01e0-21a0-2f35e9c49f5a}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Add_LREAL : I_StreamWriter
+VAR_INPUT
+    Value : LREAL;
+END_VAR
+VAR
+    pValue : POINTER TO LREAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
+                              Alignment := SIZEOF(Value));
+
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_LREAL := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
+
+pValue         := pBuffer + _WritePosition;
+pValue^        := Value;
+_WritePosition := _WritePosition + SIZEOF(Value);
+
+Add_LREAL := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Add_PVOID" Id="{371876cd-4ebf-0d9d-1f20-40f781dfe335}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Add_PVOID : I_StreamWriter
+VAR_INPUT
+    Value : PVOID;
+END_VAR
+VAR
+    pValue : POINTER TO PVOID;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
+                              Alignment := SIZEOF(Value));
+
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_PVOID := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
+
+pValue         := pBuffer + _WritePosition;
+pValue^        := Value;
+_WritePosition := _WritePosition + SIZEOF(Value);
+
+Add_PVOID := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Add_REAL" Id="{473baad3-6290-0f2e-0f58-01351f75f993}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Add_REAL : I_StreamWriter
+VAR_INPUT
+    Value : REAL;
+END_VAR
+VAR
+    pValue : POINTER TO REAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
+                              Alignment := SIZEOF(Value));
+
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_REAL := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
+
+pValue         := pBuffer + _WritePosition;
+pValue^        := Value;
+_WritePosition := _WritePosition + SIZEOF(Value);
+
+Add_REAL := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Add_STRING" Id="{21b62581-7a37-0bd9-1176-a322997395f8}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Add_STRING : I_StreamWriter // stores only the characters and the null byte, so short strings take little space (max 255 characters)
+VAR_INPUT
+    Value : STRING(255);
+END_VAR
+VAR
+    StringSize : UDINT; // number of characters plus the null termination byte
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[StringSize := INT_TO_UDINT(LEN(Value) + 1);
+
+IF NOT _ResizeIfNecessary(SpaceRequired := StringSize) THEN // only storing the characters and the null termination byte
+    Add_STRING := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
+
+MEMCPY(destAddr := pBuffer + _WritePosition,
+       srcAddr  := ADR(Value),
+       n        := StringSize);
+
+_WritePosition := _WritePosition + StringSize;
+
+Add_STRING := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Add_STRUCT" Id="{98f6117e-1f02-4d7f-8fb6-ed7c281a8ecc}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Add_STRUCT : I_StreamWriter
+VAR_INPUT
+    StructureAddress : PVOID;
+    StructureLength  : UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
+                              Alignment := 8);
+
+IF NOT _ResizeIfNecessary(SpaceRequired := StructureLength) THEN
+    Add_STRUCT := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
+
+MEMCPY(destAddr := pBuffer + _WritePosition,
+       srcAddr  := StructureAddress,
+       n        := StructureLength);
+
+_WritePosition := _WritePosition + StructureLength;
+
+Add_STRUCT := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Add_UDINT" Id="{2f4586aa-cb30-039c-24e6-bbfc08c0c422}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Add_UDINT : I_StreamWriter
+VAR_INPUT
+    Value : UDINT;
+END_VAR
+VAR
+    pValue : POINTER TO UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
+                              Alignment := SIZEOF(Value));
+
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_UDINT := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
+
+pValue         := pBuffer + _WritePosition;
+pValue^        := Value;
+_WritePosition := _WritePosition + SIZEOF(Value);
+
+Add_UDINT := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Add_UINT" Id="{7b471ebb-85a2-0c54-0eda-e85c8d920fc4}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Add_UINT : I_StreamWriter
+VAR_INPUT
+    Value : UINT;
+END_VAR
+VAR
+    pValue : POINTER TO UINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
+                              Alignment := SIZEOF(Value));
+
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_UINT := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
+
+pValue         := pBuffer + _WritePosition;
+pValue^        := Value;
+_WritePosition := _WritePosition + SIZEOF(Value);
+
+Add_UINT := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Add_ULINT" Id="{3b924970-9e4f-0249-16d4-29cce8f96575}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Add_ULINT : I_StreamWriter
+VAR_INPUT
+    Value : ULINT;
+END_VAR
+VAR
+    pValue : POINTER TO ULINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
+                              Alignment := SIZEOF(Value));
+
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    Add_ULINT := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
+
+pValue         := pBuffer + _WritePosition;
+pValue^        := Value;
+_WritePosition := _WritePosition + SIZEOF(Value);
+
+Add_ULINT := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="AppendBytesFromStream" Id="{56d9eba6-7a69-45cf-a50c-50618a329dcf}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD AppendBytesFromStream
+VAR_INPUT
+    StreamToAppend        : I_StreamReader;
+    NumberOfBytesToAppend : UDINT;
+END_VAR
+VAR
+
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF StreamToAppend <> 0 THEN
+
+    IF NOT _ResizeIfNecessary(SpaceRequired := NumberOfBytesToAppend) THEN
+        RETURN; // out of memory - nothing appended
+    END_IF
+
+    MEMCPY(destAddr := pBuffer + _WritePosition,
+           srcAddr  := StreamToAppend.BufferAddress + StreamToAppend.ReadPosition,
+           n        := NumberOfBytesToAppend);
+
+    THIS^._WritePosition := THIS^._WritePosition + NumberOfBytesToAppend;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="BufferAddress" Id="{5f457907-a510-4dbe-8c24-29101ff67677}" FolderPath="Properties\">
+      <Declaration><![CDATA[{attribute 'monitoring' := 'call'}
+PROPERTY BufferAddress : PVOID
+]]></Declaration>
+      <Get Name="Get" Id="{1d8dfcf7-ea78-4390-8987-d61b96c8ce39}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[BufferAddress := pBuffer;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="Clear" Id="{aa527d30-0b4c-08d4-1da8-932172a4f081}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Clear : I_StreamWriter
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF pBuffer <> 0 THEN
+    MEMSET(pBuffer,
+           fillByte := 0,
+           n        := _StreamLength);
+END_IF
+
+_ReadPosition  := 0;
+_WritePosition := 0;
+
+Clear := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Compact" Id="{10cec556-5bd6-4ca1-aade-efea7ec57662}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Compact : I_StreamWriter // Discards data that has already been read, so a stream used as a queue does not grow without limit
+VAR
+    Shift     : UDINT;
+    Remaining : UDINT;
+END_VAR
+VAR CONSTANT
+    MAX_ALIGNMENT : UDINT := 8; // largest alignment used by any Add_/Read_ method
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _ReadPosition >= _WritePosition THEN
+    // Everything has been read
+    _ReadPosition  := 0;
+    _WritePosition := 0;
+ELSE
+    // Shift by whole multiples of MAX_ALIGNMENT, so every value stays on the same alignment boundary
+    Shift := _ReadPosition - (_ReadPosition MOD MAX_ALIGNMENT);
+
+    IF Shift > 0 THEN
+        Remaining := _WritePosition - Shift;
+
+        MEMMOVE(destAddr := pBuffer,
+                srcAddr  := pBuffer + Shift,
+                n        := Remaining);
+
+        _ReadPosition  := _ReadPosition - Shift;
+        _WritePosition := Remaining;
+    END_IF
+END_IF
+
+Compact := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FB_exit" Id="{6fe0ad89-3a2a-067e-3d39-721acf587bbb}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD FB_exit : BOOL
+VAR_INPUT
+    bInCopyCode : BOOL; // if TRUE, the exit method is called for exiting an instance that is copied afterwards (online change).
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT bInCopyCode THEN
+    __DELETE(pBuffer);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FB_init" Id="{64f819ea-8af0-05ad-3ef0-540d0e10a939}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains : BOOL; // if TRUE, the retain variables are initialized (warm start / cold start)
+    bInCopyCode  : BOOL; // if TRUE, the instance afterwards gets moved into the copy code (online change)
+    StreamLength : UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT bInCopyCode THEN
+    Init(StreamLength);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="GetNextArgTypeId" Id="{37e01e90-358e-43fb-9f34-5890d2d4cee9}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD GetNextArgTypeId : E_ArgTypeId
+VAR
+    AlignedPosition : UDINT;
+    pValue : POINTER TO INT;
+    Result : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AlignedPosition := _ReadPosition; // align a copy, so a read that does not fit leaves ReadPosition alone
+SetPointerToAlignmentBoundary(Address   := AlignedPosition,
+                              Alignment := SIZEOF(Result));
+
+IF AlignedPosition + SIZEOF(Result) <= _WritePosition THEN
+    _ReadPosition := AlignedPosition;
+    pValue           := pBuffer + _ReadPosition;
+    Result           := pValue^;
+    _ReadPosition    := _ReadPosition + SIZEOF(Result);
+    GetNextArgTypeId := Result;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Init" Id="{2b40521b-bf8d-0ff7-031c-928f3bdfedb6}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Init
+VAR_INPUT
+    StreamLength : UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF pBuffer <> 0 THEN
+    __DELETE(pBuffer);
+END_IF
+
+pBuffer := __NEW(BYTE, StreamLength);
+
+IF pBuffer = 0 THEN
+    _StreamLength := 0; // out of router memory: no room, so the next write tries to allocate again instead of writing to address 0
+ELSE
+    _StreamLength := StreamLength;
+END_IF
+
+_ReadPosition  := 0;
+_WritePosition := 0;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Read_BLOB" Id="{6c7c1fdf-c083-4215-bc18-a8edadcb5fa1}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Read_BLOB
+VAR_INPUT
+    BlobToCopyTo : ANY;
+END_VAR
+VAR
+    AlignedPosition : UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AlignedPosition := _ReadPosition; // align a copy, so a read that does not fit leaves ReadPosition alone
+SetPointerToAlignmentBoundary(Address   := AlignedPosition,
+                              Alignment := 8);
+
+IF AlignedPosition + DINT_TO_UDINT(BlobToCopyTo.diSize) <= _WritePosition THEN
+    _ReadPosition := AlignedPosition;
+    MEMCPY(destAddr := BlobToCopyTo.pValue,
+           srcAddr  := pBuffer + _ReadPosition,
+           n        := DINT_TO_UDINT(BlobToCopyTo.diSize));
+
+    _ReadPosition := _ReadPosition + DINT_TO_UDINT(BlobToCopyTo.diSize);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Read_BOOL" Id="{af54e0cd-16dd-0373-2061-97f060da1982}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Read_BOOL : BOOL
+VAR
+    pValue : POINTER TO BOOL;
+    Result : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _ReadPosition + SIZEOF(Result) <= _WritePosition THEN
+    pValue        := pBuffer + _ReadPosition;
+    Result        := pValue^;
+    _ReadPosition := _ReadPosition + SIZEOF(Result);
+    Read_BOOL     := Result;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Read_BYTE" Id="{2f79e8aa-a1ce-0388-3637-aca716c1825f}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Read_BYTE : BYTE
+VAR
+    pValue : POINTER TO BYTE;
+    Result : BYTE;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _ReadPosition + SIZEOF(Result) <= _WritePosition THEN
+    pValue        := pBuffer + _ReadPosition;
+    Result        := pValue^;
+    _ReadPosition := _ReadPosition + SIZEOF(Result);
+    Read_BYTE     := Result;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Read_DATA" Id="{16f36d87-0039-4bc0-a50d-9040db210207}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Read_DATA
+VAR_INPUT
+    DataAddress : PVOID;
+    DataLength  : UDINT;
+END_VAR
+VAR
+    AlignedPosition : UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AlignedPosition := _ReadPosition; // align a copy, so a read that does not fit leaves ReadPosition alone
+SetPointerToAlignmentBoundary(Address   := AlignedPosition,
+                              Alignment := 8);
+
+IF AlignedPosition + DataLength <= _WritePosition THEN
+    _ReadPosition := AlignedPosition;
+    MEMCPY(destAddr := DataAddress,
+           srcAddr  := pBuffer + _ReadPosition,
+           n        := DataLength);
+
+    _ReadPosition := _ReadPosition + DataLength;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Read_DINT" Id="{52b2e8be-af73-0b66-3ede-3e6c6875df1d}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Read_DINT : DINT
+VAR
+    AlignedPosition : UDINT;
+    pValue : POINTER TO DINT;
+    Result : DINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AlignedPosition := _ReadPosition; // align a copy, so a read that does not fit leaves ReadPosition alone
+SetPointerToAlignmentBoundary(Address   := AlignedPosition,
+                              Alignment := SIZEOF(Result));
+
+IF AlignedPosition + SIZEOF(Result) <= _WritePosition THEN
+    _ReadPosition := AlignedPosition;
+    pValue        := pBuffer + _ReadPosition;
+    Result        := pValue^;
+    _ReadPosition := _ReadPosition + SIZEOF(Result);
+    Read_DINT     := Result;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Read_INT" Id="{88f59eaf-d475-0936-0514-fd747bd37737}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Read_INT : INT
+VAR
+    AlignedPosition : UDINT;
+    pValue : POINTER TO INT;
+    Result : INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AlignedPosition := _ReadPosition; // align a copy, so a read that does not fit leaves ReadPosition alone
+SetPointerToAlignmentBoundary(Address   := AlignedPosition,
+                              Alignment := SIZEOF(Result));
+
+IF AlignedPosition + SIZEOF(Result) <= _WritePosition THEN
+    _ReadPosition := AlignedPosition;
+    pValue        := pBuffer + _ReadPosition;
+    Result        := pValue^;
+    _ReadPosition := _ReadPosition + SIZEOF(Result);
+    Read_INT      := Result;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Read_LINT" Id="{9b94dfea-162d-0221-05c6-083e6fc3a489}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Read_LINT : LINT
+VAR
+    AlignedPosition : UDINT;
+    pValue : POINTER TO LINT;
+    Result : LINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AlignedPosition := _ReadPosition; // align a copy, so a read that does not fit leaves ReadPosition alone
+SetPointerToAlignmentBoundary(Address   := AlignedPosition,
+                              Alignment := SIZEOF(Result));
+
+IF AlignedPosition + SIZEOF(Result) <= _WritePosition THEN
+    _ReadPosition := AlignedPosition;
+    pValue        := pBuffer + _ReadPosition;
+    Result        := pValue^;
+    _ReadPosition := _ReadPosition + SIZEOF(Result);
+    Read_LINT     := Result;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Read_LREAL" Id="{8b3953c5-1588-0a54-23ab-12e037540a96}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Read_LREAL : LREAL
+VAR
+    AlignedPosition : UDINT;
+    pValue : POINTER TO LREAL;
+    Result : LREAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AlignedPosition := _ReadPosition; // align a copy, so a read that does not fit leaves ReadPosition alone
+SetPointerToAlignmentBoundary(Address   := AlignedPosition,
+                              Alignment := SIZEOF(Result));
+
+IF AlignedPosition + SIZEOF(Result) <= _WritePosition THEN
+    _ReadPosition := AlignedPosition;
+    pValue        := pBuffer + _ReadPosition;
+    Result        := pValue^;
+    _ReadPosition := _ReadPosition + SIZEOF(Result);
+    Read_LREAL    := Result;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Read_PVOID" Id="{cbb33155-c6b1-0f12-39f0-968b46d8481d}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Read_PVOID : PVOID
+VAR
+    AlignedPosition : UDINT;
+    pValue : POINTER TO PVOID;
+    Result : PVOID;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AlignedPosition := _ReadPosition; // align a copy, so a read that does not fit leaves ReadPosition alone
+SetPointerToAlignmentBoundary(Address   := AlignedPosition,
+                              Alignment := SIZEOF(Result));
+
+IF AlignedPosition + SIZEOF(Result) <= _WritePosition THEN
+    _ReadPosition := AlignedPosition;
+    pValue        := pBuffer + _ReadPosition;
+    Result        := pValue^;
+    _ReadPosition := _ReadPosition + SIZEOF(Result);
+    Read_PVOID    := Result;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Read_REAL" Id="{68d4b51d-5637-03b3-2b8a-130f04bf24e9}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Read_REAL : REAL
+VAR
+    AlignedPosition : UDINT;
+    pValue : POINTER TO REAL;
+    Result : REAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AlignedPosition := _ReadPosition; // align a copy, so a read that does not fit leaves ReadPosition alone
+SetPointerToAlignmentBoundary(Address   := AlignedPosition,
+                              Alignment := SIZEOF(Result));
+
+IF AlignedPosition + SIZEOF(Result) <= _WritePosition THEN
+    _ReadPosition := AlignedPosition;
+    pValue        := pBuffer + _ReadPosition;
+    Result        := pValue^;
+    _ReadPosition := _ReadPosition + SIZEOF(Result);
+    Read_REAL     := Result;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Read_STRING" Id="{4fbbee87-6322-0666-117c-f80beac8fb2a}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Read_STRING : STRING(255)
+VAR
+    pCharacter : POINTER TO BYTE;
+    Available  : UDINT; // bytes that can be searched for the null termination byte
+    Index      : UDINT;
+END_VAR
+VAR CONSTANT
+    MAX_STRING_SIZE : UDINT := 256; // 255 characters plus the null termination byte
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Look for the null termination byte within the buffer only, so a corrupt or unterminated string can't read past the end
+IF pBuffer = 0 OR _ReadPosition >= _WritePosition THEN
+    RETURN;
+END_IF
+
+pCharacter := pBuffer + _ReadPosition;
+Available  := MIN(_WritePosition - _ReadPosition, MAX_STRING_SIZE);
+
+FOR Index := 0 TO Available - 1 DO
+    IF pCharacter[Index] = 0 THEN // end of string is in the buffer, so proceed...
+        MEMCPY(destAddr := ADR(Read_STRING),
+               srcAddr  := pCharacter,
+               n        := Index + 1);
+
+        _ReadPosition := _ReadPosition + Index + 1;
+        RETURN;
+    END_IF
+END_FOR
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Read_STRUCT" Id="{f5d69e5f-16cc-4b93-a3a4-0cf3b7c623e2}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Read_STRUCT
+VAR_INPUT
+    StructureAddress : PVOID;
+    StructureLength  : UDINT;
+END_VAR
+VAR
+    AlignedPosition : UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AlignedPosition := _ReadPosition; // align a copy, so a read that does not fit leaves ReadPosition alone
+SetPointerToAlignmentBoundary(Address   := AlignedPosition,
+                              Alignment := 8);
+
+IF AlignedPosition + StructureLength <= _WritePosition THEN
+    _ReadPosition := AlignedPosition;
+    MEMCPY(destAddr := StructureAddress,
+           srcAddr  := pBuffer + _ReadPosition,
+           n        := StructureLength);
+
+    _ReadPosition := _ReadPosition + StructureLength;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Read_UDINT" Id="{bc064b6d-c61a-0649-34a8-7347e22bc625}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Read_UDINT : UDINT
+VAR
+    AlignedPosition : UDINT;
+    pValue : POINTER TO UDINT;
+    Result : UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AlignedPosition := _ReadPosition; // align a copy, so a read that does not fit leaves ReadPosition alone
+SetPointerToAlignmentBoundary(Address   := AlignedPosition,
+                              Alignment := SIZEOF(Result));
+
+IF AlignedPosition + SIZEOF(Result) <= _WritePosition THEN
+    _ReadPosition := AlignedPosition;
+    pValue        := pBuffer + _ReadPosition;
+    Result        := pValue^;
+    _ReadPosition := _ReadPosition + SIZEOF(Result);
+    Read_UDINT    := Result;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Read_UINT" Id="{307605e7-bec9-0e51-20c3-ea75a90ec7f4}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Read_UINT : UINT
+VAR
+    AlignedPosition : UDINT;
+    pValue : POINTER TO UINT;
+    Result : UINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AlignedPosition := _ReadPosition; // align a copy, so a read that does not fit leaves ReadPosition alone
+SetPointerToAlignmentBoundary(Address   := AlignedPosition,
+                              Alignment := SIZEOF(Result));
+
+IF AlignedPosition + SIZEOF(Result) <= _WritePosition THEN
+    _ReadPosition := AlignedPosition;
+    pValue        := pBuffer + _ReadPosition;
+    Result        := pValue^;
+    _ReadPosition := _ReadPosition + SIZEOF(Result);
+    Read_UINT     := Result;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Read_ULINT" Id="{cf5324b0-9555-098c-1d59-f105b6163144}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Read_ULINT : ULINT
+VAR
+    AlignedPosition : UDINT;
+    pValue : POINTER TO ULINT;
+    Result : ULINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AlignedPosition := _ReadPosition; // align a copy, so a read that does not fit leaves ReadPosition alone
+SetPointerToAlignmentBoundary(Address   := AlignedPosition,
+                              Alignment := SIZEOF(Result));
+
+IF AlignedPosition + SIZEOF(Result) <= _WritePosition THEN
+    _ReadPosition := AlignedPosition;
+    pValue        := pBuffer + _ReadPosition;
+    Result        := pValue^;
+    _ReadPosition := _ReadPosition + SIZEOF(Result);
+    Read_ULINT    := Result;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="ReadPosition" Id="{66f9b2cc-0047-4e43-b894-a659d2355adb}" FolderPath="Properties\">
+      <Declaration><![CDATA[{attribute 'monitoring' := 'call'}
+PROPERTY ReadPosition : UDINT
+]]></Declaration>
+      <Get Name="Get" Id="{e1f72485-462d-4053-a202-09eef1285a86}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ReadPosition := _ReadPosition;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="SetNextArgTypeId" Id="{79a85dde-c616-420f-8dca-96cad7e7b06f}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD SetNextArgTypeId : I_StreamWriter
+VAR_INPUT
+    Value : E_ArgTypeId;
+END_VAR
+VAR
+    pValue : POINTER TO INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SetPointerToAlignmentBoundary(Address   := _WritePosition,
+                              Alignment := SIZEOF(Value));
+
+IF NOT _ResizeIfNecessary(SpaceRequired := SIZEOF(Value)) THEN
+    SetNextArgTypeId := THIS^;
+    RETURN; // out of memory - nothing added
+END_IF
+
+pValue  := pBuffer + _WritePosition;
+pValue^ := Value;
+_WritePosition := _WritePosition + SIZEOF(Value);
+
+SetNextArgTypeId := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetPointerToAlignmentBoundary" Id="{627da3e2-b971-4ac7-9381-00b138e938b1}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD SetPointerToAlignmentBoundary
+VAR_IN_OUT
+    Address : UDINT;
+END_VAR
+VAR_INPUT
+    Alignment : UDINT;
+END_VAR
+VAR
+    AddressOffset : UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[AddressOffset := Address MOD Alignment;
+IF AddressOffset > 0 THEN // Write pointer is not at the correct alignment boundary for the type to be added
+    Address := Address + (Alignment - AddressOffset);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetReadPosition" Id="{00a3579c-6e96-0aa2-0dc9-f99eba3a69fc}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD SetReadPosition : BOOL
+VAR_INPUT
+    Position : UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Position <= _WritePosition THEN // only data that has been written can be read
+    THIS^._ReadPosition := Position;
+	SetReadPosition := TRUE;
+END_IF
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="StreamLength" Id="{392a552a-86e8-4535-bed7-6e59ef8ae550}" FolderPath="Properties\">
+      <Declaration><![CDATA[{attribute 'monitoring' := 'call'}
+PROPERTY StreamLength : UDINT
+]]></Declaration>
+      <Get Name="Get" Id="{831bcec9-b5f7-4dcc-ad53-7002fdda3d3a}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[StreamLength := _StreamLength;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="WritePosition" Id="{602908b0-1dc4-4dce-8ad3-8f99f15b1154}" FolderPath="Properties\">
+      <Declaration><![CDATA[{attribute 'monitoring' := 'call'}
+PROPERTY WritePosition : UDINT
+]]></Declaration>
+      <Get Name="Get" Id="{7e377772-2945-48ab-bce6-2e7404b00a38}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[WritePosition := _WritePosition;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

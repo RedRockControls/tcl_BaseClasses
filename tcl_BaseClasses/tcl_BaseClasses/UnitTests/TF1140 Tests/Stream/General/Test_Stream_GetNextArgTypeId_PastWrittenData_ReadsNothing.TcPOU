@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="Test_Stream_GetNextArgTypeId_PastWrittenData_ReadsNothing" Id="{9c18f6dd-f14d-4273-a7af-0a216b9e8a95}" SpecialFunc="None">
+    <Declaration><![CDATA[// Protects against: GetNextArgTypeId checking against StreamLength (the buffer size) rather than WritePosition,
+// unlike the Read_ methods. Expected to fail until it checks the aligned position against WritePosition.
+{attribute 'Name' := 'GetNextArgTypeId reads nothing past the written data'}
+{attribute 'Category' := 'tcl_BaseClasses/Stream/General'}
+FUNCTION_BLOCK Test_Stream_GetNextArgTypeId_PastWrittenData_ReadsNothing EXTENDS T_TclTestBase
+VAR
+    Stream : T_Stream(StreamLength := 16); // larger than the data, so a read past it stays in the buffer
+    ArgType : E_ArgTypeId;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange - 1 byte written, an arg type needs 2
+Stream.Init(16);
+Stream.Add_BYTE(16#05);
+Stream.SetReadPosition(0);
+
+// Act
+ArgType := Stream.GetNextArgTypeId();
+
+// Assert
+CheckEqual_ULINT(Stream.ReadPosition, 0, 'Stream.ReadPosition after GetNextArgTypeId with only 1 byte written');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{c316e831-410f-4c41-846a-dd5dc65eb799}" />
+    <Method Name="CleanUp" Id="{989a6258-e400-422b-b92b-d2e0554689c7}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stream.Init(16);
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="Test_Stream_Read_AlignedPastWrittenData_ReadsNothing" Id="{afd3645a-b359-4027-b0c6-25b7b623fcd8}" SpecialFunc="None">
+    <Declaration><![CDATA[// Protects against: Read_ methods checking the unaligned read position against WritePosition, then aligning and
+// reading. The aligned read can run past the written data, and past the end of the buffer if it is full.
+// Expected to fail until the aligned position is checked.
+{attribute 'Name' := 'A read that only fits before alignment reads nothing'}
+{attribute 'Category' := 'tcl_BaseClasses/Stream/General'}
+FUNCTION_BLOCK Test_Stream_Read_AlignedPastWrittenData_ReadsNothing EXTENDS T_TclTestBase
+VAR
+    Stream : T_Stream(StreamLength := 16); // larger than the data, so a read past it stays in the buffer
+    Value  : DINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange - BYTE at 0, DINT aligned to 4..7, BYTE at 8, so WritePosition is 9
+Stream.Init(16);
+Stream.Add_BYTE(16#11);
+Stream.Add_DINT(16#2222_2222);
+Stream.Add_BYTE(16#33);
+
+// Act - from 5 a DINT would fit (5 + 4 = 9), but aligned it starts at 8, where only 1 byte has been written
+Stream.SetReadPosition(5);
+Value := Stream.Read_DINT();
+
+// Assert
+CheckEqual_DINT(Value, 0, 'Stream.Read_DINT() returned data from past the written data');
+CheckEqual_ULINT(Stream.ReadPosition, 5, 'Stream.ReadPosition after a Read_DINT that does not fit');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{d8e4c3ce-7d8d-49c1-b038-b731a231e669}" />
+    <Method Name="CleanUp" Id="{65bd8be4-ea0c-45fa-95d3-49a40535be63}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stream.Init(16);
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,7 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
   <POU Name="T_PulseTimer" Id="{c0de455d-de15-4ff4-bb4a-84dda6f6beaa}" SpecialFunc="None">
-    <Declaration><![CDATA[FUNCTION_BLOCK T_PulseTimer
+    <Declaration><![CDATA[{attribute 'no_explicit_call' := 'do not call this POU directly'}
+FUNCTION_BLOCK T_PulseTimer
 VAR
     TP1 : TP;
 END_VAR

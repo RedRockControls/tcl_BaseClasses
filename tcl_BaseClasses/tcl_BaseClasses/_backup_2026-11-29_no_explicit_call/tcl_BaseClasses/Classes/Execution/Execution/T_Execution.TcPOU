@@ -1,0 +1,330 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="T_Execution" Id="{b17395d1-e10b-079c-263b-2eb9c4f6194b}" SpecialFunc="None">
+    <Declaration><![CDATA[// Class for handling communications between a client requesting a service 
+// and a server providing the service
+
+FUNCTION_BLOCK T_Execution EXTENDS T_Object IMPLEMENTS I_Execution, I_ExecutionResult
+VAR
+    _StartRequested  : BOOL;
+    _Busy            : BOOL;
+    _Done            : BOOL;
+    _Aborting        : BOOL;
+    _Aborted         : BOOL;
+    _Error           : BOOL;
+    _PendingError    : BOOL;
+    _ErrorMsg        : T_MaxString;
+    _PendingErrorMsg : T_MaxString;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{e45bf685-06c9-4e29-a8a9-cbf0453f59ad}" />
+    <Folder Name="Properties" Id="{a48b7191-6aa5-4ac4-bdc5-b99d3da36639}" />
+    <Method Name="Abort" Id="{f3b9b616-ecb6-448b-9a68-cf8864d1ed1d}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Abort // External abort request - sets Aborting
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _StartRequested OR _Busy THEN // nothing to abort otherwise - and a stray Aborting would block every later Start
+    _Aborting := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Aborted" Id="{47f18dce-47db-4b5b-a019-8668343f98f9}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY Aborted : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{f0f7563d-0a03-015d-3c7f-c1748808105b}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Aborted := _Aborted;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Aborting" Id="{f8431846-1954-03c8-30df-5a7e741c3ebe}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY Aborting : BOOL // Abort has been requested but not yet actioned
+]]></Declaration>
+      <Get Name="Get" Id="{eb3b9983-c850-041a-1155-83f5216a49d2}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Aborting := _Aborting;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Busy" Id="{03e849ec-ee28-0870-1ae9-eeb1ed24f4bc}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY Busy : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{945a4888-d71c-0d67-2d11-1ee4fe1836ec}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Busy := _Busy;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="Clear" Id="{e820ac7a-e3e5-421e-9394-79fc023e1ef0}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Clear
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_StartRequested  := FALSE;
+_Busy            := FALSE;
+_Done            := FALSE;
+_Aborting        := FALSE;
+_Aborted         := FALSE;
+_Error           := FALSE;
+_PendingError    := FALSE;
+_ErrorMsg        := '';
+_PendingErrorMsg := '';
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Done" Id="{b9177cfb-6140-0c22-2370-60610db97e0d}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY Done : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{bc67d8cf-9e35-059a-2bc9-46701e812750}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Done := _Done;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Error" Id="{4a58af1f-20ba-01b9-3bbb-3123d27f16d2}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY Error : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{1bbb2e91-5896-0439-3898-15f12447c831}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Error := _Error;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="ErrorMsg" Id="{03b333cf-212f-4b26-bcfc-f54366a3390d}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY ErrorMsg : T_MaxString
+]]></Declaration>
+      <Get Name="Get" Id="{87c8799e-98ff-4462-b8ed-e28804a16aed}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ErrorMsg := _ErrorMsg;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="FB_init" Id="{ff7577e2-f2ff-4c2b-b71b-78960e7480f7}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+	bInitRetains : BOOL; // if TRUE, the retain variables are initialized (warm start / cold start)
+	bInCopyCode : BOOL;  // if TRUE, the instance afterwards gets moved into the copy code (online change)
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_Source.sName := 'Execution';]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Name" Id="{4a0e8d76-e64a-42c8-826b-cacfd21b0049}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY Name : T_MaxString]]></Declaration>
+      <Get Name="Get" Id="{8e7f88bf-3e72-4dae-8eed-46c3c9025668}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Name := SUPER^._Name;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Ready" Id="{2af7d30b-7188-0edf-32b7-9305dcd7f6c3}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY Ready : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{07819190-be5b-06a7-0f77-77e004f7eaea}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Ready := NOT _StartRequested AND NOT _Busy;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="SetAborted" Id="{3457d55d-8917-427f-b4b1-3d8dae8fe5f2}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD SetAborted // Clears Aborting and resets Execution State to Ready
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Busy THEN
+    _ErrorMsg := F_FormatStringEx1('%s - Execution aborted', SUPER^._Name);
+    _Message.CreateEx(TC_EVENTS.PLC_Exceptions.LogWarning, _Source);
+    _Message.ipArguments.AddString(_ErrorMsg);
+    _Message.Send(0);
+    _Message.Release();
+END_IF
+
+_StartRequested  := FALSE;
+_Busy            := FALSE;
+_Aborting        := FALSE;
+_Aborted         := TRUE;
+_Done            := FALSE;
+_Error           := FALSE;
+_PendingError    := FALSE;
+_PendingErrorMsg := '';
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetBusy" Id="{a5a7c695-c8c2-0fa3-058b-7078b33d95e5}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD SetBusy
+VAR_INPUT
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _StartRequested THEN
+    _StartRequested  := FALSE;
+    _Busy            := TRUE;
+    _Done            := FALSE;
+    // _Aborting is left as it is: an Abort (or a second Start) while starting must still reach the server
+    _Aborted         := FALSE;
+    _Error           := FALSE;
+    _PendingError    := FALSE;
+    _ErrorMsg        := '';
+    _PendingErrorMsg := '';
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetDone" Id="{7437ab2d-de97-0db9-2d0a-b86eae15da44}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD SetDone
+VAR_INPUT
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _StartRequested OR _Busy THEN
+    IF _PendingError THEN // this trumps the Done state - we have an error!
+        SetError(_PendingErrorMsg);
+    ELSE
+        _StartRequested := FALSE;
+        _Busy           := FALSE;
+        _Done           := TRUE;
+        _Aborting       := FALSE;
+        _Aborted        := FALSE;
+        _Error          := FALSE;
+        _PendingError   := FALSE;
+        _ErrorMsg       := '';
+    END_IF
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetError" Id="{f1633771-a524-4ccc-be65-99229396429e}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD SetError
+VAR_INPUT
+    ErrorMsg : T_MaxString;
+END_VAR
+VAR_INST
+	FullMessage : T_MaxString;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_StartRequested := FALSE;
+_Busy           := FALSE;
+_Done           := FALSE;
+_Aborting       := FALSE;
+_Aborted        := FALSE;
+_Error          := TRUE;
+_PendingError   := FALSE;
+_ErrorMsg       := ErrorMsg;
+
+FullMessage := F_FormatStringEx2('%s - %s', _Name, ErrorMsg);
+_Message.CreateEx(TC_EVENTS.PLC_Exceptions.LogError, _Source);
+_Message.ipArguments.AddString(FullMessage);
+_Message.Send(0);
+_Message.Release();
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetPendingError" Id="{05fd48d7-4d57-4678-8c3c-c8d4a5c806dc}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD SetPendingError
+// Stores an error message for display when sequence is done, but
+// does not set the error flag, allowing execution to continue so sequence
+// can clean-up, etc.
+VAR_INPUT
+	PendingErrorMsg : T_MaxString;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_PendingErrorMsg := PendingErrorMsg;
+_PendingError    := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Start" Id="{def3bafe-9648-0b74-364e-7150751f5a3a}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Start : I_ExecutionResult // Always returns this object, so the caller can monitor it
+VAR_INPUT
+END_VAR
+VAR
+    Reason : T_MaxString;
+END_VAR
+VAR_INST
+    FullMessage : T_MaxString;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF _Busy OR _StartRequested OR _Aborting THEN
+    // A Start before the previous one has finished is a fault in the calling sequence:
+    // abort the current operation, so the server stops and the caller goes back to its initial state
+    IF _Busy THEN
+        Reason := 'busy';
+    ELSIF _StartRequested THEN
+        Reason := 'starting';
+    ELSE
+        Reason := 'aborting';
+    END_IF
+
+    _Aborting := TRUE;
+
+    FullMessage := F_FormatStringEx2('%s - Start requested while %s - aborting', _Name, Reason);
+    _Message.CreateEx(TC_EVENTS.PLC_Exceptions.LogError, _Source);
+    _Message.ipArguments.AddString(FullMessage);
+    _Message.Send(0);
+    _Message.Release();
+
+ELSE
+    _StartRequested  := TRUE;
+    _Done            := FALSE;
+    _Aborted         := FALSE;
+    _Error           := FALSE;
+    _PendingError    := FALSE;
+    _ErrorMsg        := '';
+    _PendingErrorMsg := '';
+END_IF
+
+Start := THIS^;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="Starting" Id="{74926035-220d-03e3-3b86-d5067a70c227}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY Starting : BOOL
+]]></Declaration>
+      <Get Name="Get" Id="{b249388e-1ee2-027a-08c8-85eee11e571e}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Starting := _StartRequested;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

@@ -20,7 +20,9 @@ VAR
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[CASE In.TypeClass OF
+      <ST><![CDATA[F_Inc := TRUE; // FALSE below if the type is not supported
+
+CASE In.TypeClass OF
     __SYSTEM.TYPE_CLASS.TYPE_SINT:
         pSINT  := In.pValue;
         pSINT^ := pSINT^ + 1;
@@ -65,7 +67,9 @@ END_VAR
         pDWORD  := In.pValue;
         pDWORD^ := pDWORD^ + 1;
 		
-	F_Inc := TRUE;		
+
+    ELSE
+        F_Inc := FALSE; // unsupported type - nothing incremented
 END_CASE
 
 ]]></ST>

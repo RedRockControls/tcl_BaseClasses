@@ -1,7 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.15">
   <POU Name="T_Message" Id="{d35cceee-a0d0-497d-a2cb-926fa7b15887}" SpecialFunc="None">
-    <Declaration><![CDATA[FUNCTION_BLOCK T_Message
+    <Declaration><![CDATA[{attribute 'no_explicit_call' := 'do not call this POU directly'}
+FUNCTION_BLOCK T_Message
 VAR
     Msg        : FB_TcMessage;
 END_VAR

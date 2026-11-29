@@ -1,7 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
   <POU Name="T_OffTimer" Id="{eebce3f3-8192-4720-b0f0-7d130b8b7e89}" SpecialFunc="None">
-    <Declaration><![CDATA[FUNCTION_BLOCK T_OffTimer
+    <Declaration><![CDATA[{attribute 'no_explicit_call' := 'do not call this POU directly'}
+FUNCTION_BLOCK T_OffTimer
 VAR
     TOF1 : TOF;
 END_VAR

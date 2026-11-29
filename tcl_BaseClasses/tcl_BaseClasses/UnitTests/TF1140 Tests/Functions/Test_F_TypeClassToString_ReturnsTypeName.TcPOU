@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_F_TypeClassToString_ReturnsTypeName" Id="{5ff55773-c7de-4b8d-bbca-4af1e4dd4669}" SpecialFunc="None">
+    <Declaration><![CDATA[// Protects against: F_TypeClassToString returning the wrong name, as it did for LWORD ('DWORD').
+// The LWORD fix is already in 1.1.83, so this one should already pass.
+{attribute 'Name' := 'F_TypeClassToString returns the name of the type class'}
+{attribute 'Category' := 'tcl_BaseClasses/Functions'}
+FUNCTION_BLOCK Test_F_TypeClassToString_ReturnsTypeName EXTENDS T_TclTestBase
+VAR
+
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Act / Assert
+
+CheckEqual_STRING(tcl_BaseClasses.F_TypeClassToString(__SYSTEM.TYPE_CLASS.TYPE_BOOL),  'BOOL',  'F_TypeClassToString(TYPE_BOOL)');
+CheckEqual_STRING(tcl_BaseClasses.F_TypeClassToString(__SYSTEM.TYPE_CLASS.TYPE_DINT),  'DINT',  'F_TypeClassToString(TYPE_DINT)');
+CheckEqual_STRING(tcl_BaseClasses.F_TypeClassToString(__SYSTEM.TYPE_CLASS.TYPE_DWORD), 'DWORD', 'F_TypeClassToString(TYPE_DWORD)');
+CheckEqual_STRING(tcl_BaseClasses.F_TypeClassToString(__SYSTEM.TYPE_CLASS.TYPE_LWORD), 'LWORD', 'F_TypeClassToString(TYPE_LWORD)');
+CheckEqual_STRING(tcl_BaseClasses.F_TypeClassToString(__SYSTEM.TYPE_CLASS.TYPE_LREAL), 'LREAL', 'F_TypeClassToString(TYPE_LREAL)');
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

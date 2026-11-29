@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="Test_F_Dec_SupportedTypes_ReturnsTrue" Id="{a76e78a1-4688-4abc-992f-5fe23b99850d}" SpecialFunc="None">
+    <Declaration><![CDATA[// Protects against: F_Dec setting its return value only in the last CASE branch (DWORD), so it returns FALSE for every
+// other type. (DWORD is the only type that passes today, so it is not tested here.) Expected to fail until the result is set for all supported types.
+{attribute 'Name' := 'F_Dec returns TRUE when it decrements a supported type'}
+{attribute 'Category' := 'tcl_BaseClasses/Functions'}
+FUNCTION_BLOCK Test_F_Dec_SupportedTypes_ReturnsTrue EXTENDS T_TclTestBase
+VAR
+    IntValue   : INT;
+    UdintValue : UDINT;
+    LintValue  : LINT;
+    UlintValue : ULINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+IntValue   := 5;
+UdintValue := 5;
+LintValue  := 5;
+UlintValue := 5;
+
+// Act / Assert
+Check(F_Dec(IntValue),   'F_Dec(INT) returned FALSE');
+Check(F_Dec(UdintValue), 'F_Dec(UDINT) returned FALSE');
+Check(F_Dec(LintValue),  'F_Dec(LINT) returned FALSE');
+Check(F_Dec(UlintValue), 'F_Dec(ULINT) returned FALSE');
+
+CheckEqual_DINT(IntValue, 4, 'IntValue after F_Dec');
+CheckEqual_ULINT(UdintValue, 4, 'UdintValue after F_Dec');
+CheckEqual_LINT(LintValue, 4, 'LintValue after F_Dec');
+CheckEqual_ULINT(UlintValue, 4, 'UlintValue after F_Dec');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{4d8a83f1-d69f-4434-b007-6d89ab164d79}" />
+    <Method Name="CleanUp" Id="{692b4975-6b5c-42c9-bb3c-01c3cfb3e624}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IntValue   := 5;
+UdintValue := 5;
+LintValue  := 5;
+UlintValue := 5;
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

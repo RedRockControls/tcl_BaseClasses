@@ -15,10 +15,13 @@ VAR_GLOBAL
     Test_Execution_WhenStarting_Start_Aborts                     : Test_Execution_WhenStarting_Start_Aborts;
     Test_F_CompareMem_DifferentSizes_DoNotMatch                  : Test_F_CompareMem_DifferentSizes_DoNotMatch;
     Test_F_DINT_TO_UDINT_LimitsNegativeToZero                    : Test_F_DINT_TO_UDINT_LimitsNegativeToZero;
+    Test_F_Dec_SupportedTypes_ReturnsTrue                        : Test_F_Dec_SupportedTypes_ReturnsTrue;
     Test_F_Equals_AtTolerance_AgreesWithNotEqual                 : Test_F_Equals_AtTolerance_AgreesWithNotEqual;
     Test_F_Equals_WithinTolerance                                : Test_F_Equals_WithinTolerance;
     Test_F_ErrorIdToString_FormatsErrorIds                       : Test_F_ErrorIdToString_FormatsErrorIds;
+    Test_F_Inc_SupportedTypes_ReturnsTrue                        : Test_F_Inc_SupportedTypes_ReturnsTrue;
     Test_F_NotEqual_OutsideTolerance                             : Test_F_NotEqual_OutsideTolerance;
+    Test_F_TypeClassToString_ReturnsTypeName                     : Test_F_TypeClassToString_ReturnsTypeName;
     Test_F_UDINT_TO_DINT_LimitsToMaxDint                         : Test_F_UDINT_TO_DINT_LimitsToMaxDint;
     Test_ListOfInterfaces_ZeroCapacity_AddInterface_AddsItem     : Test_ListOfInterfaces_ZeroCapacity_AddInterface_AddsItem;
     Test_Logger_LogCritical_SendsMessages                        : Test_Logger_LogCritical_SendsMessages;
@@ -76,7 +79,10 @@ VAR_GLOBAL
     Test_Stream_AddRead_ULINT_AfterByteIsAligned                 : Test_Stream_AddRead_ULINT_AfterByteIsAligned;
     Test_Stream_AddRead_ULINT_WithArgType                        : Test_Stream_AddRead_ULINT_WithArgType;
     Test_Stream_BufferResizes                                    : Test_Stream_BufferResizes;
+    Test_Stream_GetNextArgTypeId_PastWrittenData_ReadsNothing    : Test_Stream_GetNextArgTypeId_PastWrittenData_ReadsNothing;
     Test_Stream_Init_OutOfMemory_LeavesEmptyStream               : Test_Stream_Init_OutOfMemory_LeavesEmptyStream;
+    Test_Stream_Read_AlignedPastWrittenData_ReadsNothing         : Test_Stream_Read_AlignedPastWrittenData_ReadsNothing;
+    Test_Stream_SetReadPosition_PastWrittenData_Refused          : Test_Stream_SetReadPosition_PastWrittenData_Refused;
 END_VAR
 ]]></Declaration>
   </GVL>

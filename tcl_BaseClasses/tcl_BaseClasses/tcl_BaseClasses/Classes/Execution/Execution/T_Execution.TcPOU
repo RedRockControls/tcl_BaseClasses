@@ -4,6 +4,7 @@
     <Declaration><![CDATA[// Class for handling communications between a client requesting a service 
 // and a server providing the service
 
+{attribute 'no_explicit_call' := 'do not call this POU directly'}
 FUNCTION_BLOCK T_Execution EXTENDS T_Object IMPLEMENTS I_Execution, I_ExecutionResult
 VAR
     _StartRequested  : BOOL;

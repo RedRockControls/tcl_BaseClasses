@@ -1,7 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="T_SquareWave" Id="{b035f7ff-e211-4c60-8a51-254ce2e5934f}" SpecialFunc="None">
-    <Declaration><![CDATA[FUNCTION_BLOCK T_SquareWave
+    <Declaration><![CDATA[{attribute 'no_explicit_call' := 'do not call this POU directly'}
+FUNCTION_BLOCK T_SquareWave
 VAR
     MarkTimer     : T_OnTimer(PresetTime := 0.5);
     SpaceTimer    : T_OnTimer(PresetTime := 0.5);
@@ -9,7 +10,17 @@ VAR
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[IF MarkTimer.Delay(_Output) THEN
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{a3bb2599-8d84-4cb8-a214-ee9fd4fa6582}" />
+    <Folder Name="Properties" Id="{5d7d31a1-9ce4-484b-a570-65bd9de6e6dd}" />
+    <Method Name="CyclicUpdate" Id="{c6dae56b-d8b9-4e40-b09f-36b6448a8c0b}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD CyclicUpdate
+VAR_INPUT
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF MarkTimer.Delay(_Output) THEN
     _Output := FALSE;
 END_IF
 
@@ -17,9 +28,8 @@ IF SpaceTimer.Delay(NOT _Output) THEN
     _Output := TRUE;
 END_IF
 ]]></ST>
-    </Implementation>
-    <Folder Name="Methods" Id="{a3bb2599-8d84-4cb8-a214-ee9fd4fa6582}" />
-    <Folder Name="Properties" Id="{5d7d31a1-9ce4-484b-a570-65bd9de6e6dd}" />
+      </Implementation>
+    </Method>
     <Method Name="FB_init" Id="{4004e9f3-828f-47bd-89ba-37c58e3a543d}" FolderPath="Methods\">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT

@@ -2,6 +2,7 @@
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
   <POU Name="T_Object" Id="{28eacdf2-46b6-423d-baa8-b2d307018551}" SpecialFunc="None">
     <Declaration><![CDATA[{attribute 'reflection'}
+{attribute 'no_explicit_call' := 'do not call this POU directly'}
 FUNCTION_BLOCK T_Object
 VAR
     {attribute 'instance-path'}

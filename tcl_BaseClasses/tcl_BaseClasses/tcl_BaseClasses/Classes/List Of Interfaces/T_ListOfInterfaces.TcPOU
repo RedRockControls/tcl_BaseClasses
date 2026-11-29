@@ -1,7 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="T_ListOfInterfaces" Id="{8cd93532-dbda-456f-bbd3-f5447d66716c}" SpecialFunc="None">
-    <Declaration><![CDATA[FUNCTION_BLOCK T_ListOfInterfaces IMPLEMENTS I_ListOfInterfaces
+    <Declaration><![CDATA[{attribute 'no_explicit_call' := 'do not call this POU directly'}
+FUNCTION_BLOCK T_ListOfInterfaces IMPLEMENTS I_ListOfInterfaces
 VAR
     pMemory    : POINTER TO BYTE;       // allocated with __NEW
     pInterface : POINTER TO I_ListItem; // the same memory, as an array of interface references

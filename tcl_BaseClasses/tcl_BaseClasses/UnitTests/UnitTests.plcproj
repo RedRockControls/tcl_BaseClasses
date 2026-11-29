@@ -28,6 +28,24 @@
     <Compile Include="PlcTask.TcTTO">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="TF1140 Tests\Stream\General\Test_Stream_Read_AlignedPastWrittenData_ReadsNothing.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\General\Test_Stream_GetNextArgTypeId_PastWrittenData_ReadsNothing.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Stream\General\Test_Stream_SetReadPosition_PastWrittenData_Refused.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Functions\Test_F_Inc_SupportedTypes_ReturnsTrue.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Functions\Test_F_Dec_SupportedTypes_ReturnsTrue.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Functions\Test_F_TypeClassToString_ReturnsTypeName.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="TF1140 Tests\Stream\General\Test_Stream_Init_OutOfMemory_LeavesEmptyStream.TcPOU">
       <SubType>Code</SubType>
     </Compile>

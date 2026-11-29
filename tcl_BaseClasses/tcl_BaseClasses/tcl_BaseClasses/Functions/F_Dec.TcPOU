@@ -20,7 +20,9 @@ VAR
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[CASE In.TypeClass OF
+      <ST><![CDATA[F_Dec := TRUE; // FALSE below if the type is not supported
+
+CASE In.TypeClass OF
     // Signed types can go below zero...
     __SYSTEM.TYPE_CLASS.TYPE_SINT:
         pSINT  := In.pValue;
@@ -81,7 +83,9 @@ END_VAR
             pDWORD^ := pDWORD^ - 1;
         END_IF
 
-	F_Dec := TRUE;
+
+    ELSE
+        F_Dec := FALSE; // unsupported type - nothing decremented
 END_CASE
 ]]></ST>
     </Implementation>

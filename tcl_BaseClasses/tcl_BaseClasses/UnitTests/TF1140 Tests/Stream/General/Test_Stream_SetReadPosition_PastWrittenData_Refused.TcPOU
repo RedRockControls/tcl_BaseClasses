@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="Test_Stream_SetReadPosition_PastWrittenData_Refused" Id="{7e14cf86-7f06-4fff-9dc3-c126063a2c64}" SpecialFunc="None">
+    <Declaration><![CDATA[// Protects against: SetReadPosition accepting any position within the buffer (StreamLength), while the Read_ methods
+// only read up to WritePosition. Expected to fail until it is bounded by WritePosition.
+{attribute 'Name' := 'SetReadPosition past the written data is refused'}
+{attribute 'Category' := 'tcl_BaseClasses/Stream/General'}
+FUNCTION_BLOCK Test_Stream_SetReadPosition_PastWrittenData_Refused EXTENDS T_TclTestBase
+VAR
+    Stream : T_Stream(StreamLength := 16); // larger than the data, so a read past it stays in the buffer
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange - 1 byte written
+Stream.Init(16);
+Stream.Add_BYTE(16#05);
+
+// Act / Assert
+Check(NOT Stream.SetReadPosition(4), 'Stream.SetReadPosition(4) returned TRUE with only 1 byte written');
+CheckEqual_ULINT(Stream.ReadPosition, 0, 'Stream.ReadPosition after a refused SetReadPosition');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{f838d006-3484-49f7-b28e-7ef202e9cdc7}" />
+    <Method Name="CleanUp" Id="{06730b46-cbfa-46df-a16b-8a351b120e5d}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stream.Init(16);
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>
