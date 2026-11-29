@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.15">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="F_LogMessage" Id="{0d40e26c-2600-44e8-bcda-d06319378d2e}" SpecialFunc="None">
-    <Declaration><![CDATA[FUNCTION F_LogMessage : T_MaxString
+    <Declaration><![CDATA[FUNCTION F_LogMessage 
 VAR_INPUT
     Source  : T_MaxString;
     Message : T_MaxString;

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <Itf Name="I_StreamWriter" Id="{ade11aac-fe77-01bf-2404-d979d6533839}">
     <Declaration><![CDATA[INTERFACE I_StreamWriter
 ]]></Declaration>
@@ -158,7 +158,7 @@ END_VAR
 ]]></Declaration>
     </Method>
     <Method Name="SetReadPosition" Id="{022de36b-fa7f-0b7c-1d93-83e7909f8ed3}" FolderPath="Methods\">
-      <Declaration><![CDATA[METHOD SetReadPosition : I_StreamWriter
+      <Declaration><![CDATA[METHOD SetReadPosition : BOOL
 VAR_INPUT
     Position : UDINT;
 END_VAR

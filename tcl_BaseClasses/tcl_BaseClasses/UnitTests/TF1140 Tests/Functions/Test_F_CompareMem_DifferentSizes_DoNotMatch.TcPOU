@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="Test_F_CompareMem_DifferentSizes_DoNotMatch" Id="{618ca420-c772-402a-bd78-62844d872efa}" SpecialFunc="None">
+    <Declaration><![CDATA[// Protects against: F_CompareMem comparing Source.diSize bytes whatever the size of Destination. A larger source reads
+// past the end of the destination; a smaller one ignores part of it.
+// Assumes blocks of different sizes don't match. Expected to fail until F_CompareMem checks the sizes.
+{attribute 'Name' := 'F_CompareMem reports blocks of different sizes as different'}
+{attribute 'Category' := 'tcl_BaseClasses/Functions'}
+FUNCTION_BLOCK Test_F_CompareMem_DifferentSizes_DoNotMatch EXTENDS T_TclTestBase
+VAR
+    Words               : ARRAY[0..1] OF WORD; // the 2 bytes after Words[0] are Words[1], so they are known
+    Long                : DINT;
+    Short               : WORD;
+    LongWithZeroLowWord : DINT := 16#1234_0000;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Words[0] := 0;
+Words[1] := 0;
+Long     := 0;
+Short    := 0;
+
+// Act / Assert
+// 4-byte source, 2-byte destination. With the bug, the 2 bytes after the destination (Words[1]) are compared too.
+Check(NOT F_CompareMem(Long, Words[0]), 'F_CompareMem(DINT, WORD) is TRUE - it compared 4 bytes against a 2-byte destination');
+
+// 2-byte source, 4-byte destination whose first 2 bytes match
+Check(NOT F_CompareMem(Short, LongWithZeroLowWord), 'F_CompareMem(WORD, DINT) is TRUE - it ignored the last 2 bytes of the destination');
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

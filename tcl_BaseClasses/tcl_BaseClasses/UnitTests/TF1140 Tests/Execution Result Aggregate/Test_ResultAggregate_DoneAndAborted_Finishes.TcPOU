@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="Test_ResultAggregate_DoneAndAborted_Finishes" Id="{aa9b26a1-7c03-48a2-a6a0-69b0192567fa}" SpecialFunc="None">
+    <Declaration><![CDATA[// Protects against: T_ResultAggregate.Aborted needing every result to be aborted and Done needing every result to be done.
+// With a mix of the two, neither becomes TRUE, so a caller waiting for the aggregate to finish waits forever.
+// Doesn't fix which flag should be TRUE - only that the aggregate finishes. Expected to fail until that is decided and fixed.
+{attribute 'Name' := 'Aggregate finishes when some results are done and the rest aborted'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution Result Aggregate'}
+FUNCTION_BLOCK Test_ResultAggregate_DoneAndAborted_Finishes EXTENDS T_TclTestBase
+VAR
+    ResultAggregate : T_ResultAggregate;
+    Execution1      : T_Execution;
+    Execution2      : T_Execution;
+    Execution3      : T_Execution;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution1.Clear();
+Execution2.Clear();
+Execution3.Clear();
+
+ResultAggregate.Clear();
+ResultAggregate.AddResult(Execution1);
+ResultAggregate.AddResult(Execution2);
+ResultAggregate.AddResult(Execution3);
+
+// Act - one execution is aborted after the others have finished
+Execution1.Start();
+Execution1.SetBusy();
+Execution1.SetDone();
+
+Execution2.Start();
+Execution2.SetBusy();
+Execution2.Abort();
+Execution2.SetAborted();
+
+Execution3.Start();
+Execution3.SetBusy();
+Execution3.SetDone();
+
+// Assert
+Check(NOT ResultAggregate.Busy AND NOT ResultAggregate.Starting AND NOT ResultAggregate.Aborting,
+      'ResultAggregate is still active with every execution finished');
+Check(ResultAggregate.Done OR ResultAggregate.Aborted OR ResultAggregate.Error,
+      'ResultAggregate never finishes - Done, Aborted and Error are all FALSE with 2 executions done and 1 aborted');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{98c4597b-8e82-4743-a864-f77a0b3e1001}" />
+    <Method Name="CleanUp" Id="{e6c58382-0e45-4c42-9994-b3d9c1c8fedd}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ResultAggregate.Clear();
+Execution1.Clear();
+Execution2.Clear();
+Execution3.Clear();
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

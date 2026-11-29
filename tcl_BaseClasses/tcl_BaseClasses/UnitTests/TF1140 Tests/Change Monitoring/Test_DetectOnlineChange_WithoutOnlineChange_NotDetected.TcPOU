@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="Test_DetectOnlineChange_WithoutOnlineChange_NotDetected" Id="{e98bb579-2bbb-4ad0-9fe7-6bb0d338de77}" SpecialFunc="None">
+    <Declaration><![CDATA[// Protects against two faults in T_DetectOnlineChange:
+// - the stored count starts at 99, so the first CyclicUpdate reports a change that never happened
+// - OnlineChangeDetected is never cleared, so once TRUE it stays TRUE
+// A test can't cause an online change. To cover the second fault after fixing the first, do an online change of this
+// project and run the test again: it must still pass. T_DetectOnlineChange has no Reset, so CleanUp has nothing to do.
+{attribute 'Name' := 'No online change is reported when none has happened'}
+{attribute 'Category' := 'tcl_BaseClasses/Change Monitoring'}
+FUNCTION_BLOCK Test_DetectOnlineChange_WithoutOnlineChange_NotDetected EXTENDS T_TclTestBase
+VAR
+    Detector : T_DetectOnlineChange;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Act - no online change can happen between these calls
+Detector.CyclicUpdate();
+Detector.CyclicUpdate();
+
+// Assert
+Check(NOT Detector.OnlineChangeDetected,
+      CONCAT('Detector.OnlineChangeDetected is TRUE without an online change. OnlineChangeCnt = ',
+             UDINT_TO_STRING(TwinCAT_SystemInfoVarList._AppInfo.OnlineChangeCnt)));
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

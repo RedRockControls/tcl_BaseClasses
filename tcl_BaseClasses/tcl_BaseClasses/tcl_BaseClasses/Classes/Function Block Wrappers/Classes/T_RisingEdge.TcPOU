@@ -3,7 +3,7 @@
   <POU Name="T_RisingEdge" Id="{59aed088-2301-02c0-044b-6e8c897b9b7e}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK T_RisingEdge
 VAR
-    R_TRIG1 : R_TRIG;
+    Trigger : R_TRIG;
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -19,7 +19,7 @@ END_VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[EdgeDetected := R_TRIG1.Q;
+          <ST><![CDATA[EdgeDetected := Trigger.Q;
 ]]></ST>
         </Implementation>
       </Get>
@@ -31,8 +31,8 @@ VAR_INPUT
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[R_TRIG1(CLK := Value);
-Test := R_TRIG1.Q;
+        <ST><![CDATA[Trigger(CLK := Value);
+Test := Trigger.Q;
 ]]></ST>
       </Implementation>
     </Method>

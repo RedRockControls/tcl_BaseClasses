@@ -5,15 +5,22 @@
 // TF1140 test case instances - run them from the TwinCAT Test Framework client.
 // Each instance registers itself with the framework; MAIN calls F_CallTestController() every cycle.
 VAR_GLOBAL
+    Test_DetectOnlineChange_WithoutOnlineChange_NotDetected      : Test_DetectOnlineChange_WithoutOnlineChange_NotDetected;
     Test_Execution_SetError_StoresErrorMsg                       : Test_Execution_SetError_StoresErrorMsg;
     Test_Execution_WhenBusy_Abort_SelectsAborting                : Test_Execution_WhenBusy_Abort_SelectsAborting;
     Test_Execution_WhenBusy_SetDone_SetsDone                     : Test_Execution_WhenBusy_SetDone_SetsDone;
+    Test_Execution_WhenBusy_Start_Aborts                         : Test_Execution_WhenBusy_Start_Aborts;
+    Test_Execution_WhenReady_Abort_DoesNotBlockStart             : Test_Execution_WhenReady_Abort_DoesNotBlockStart;
     Test_Execution_WhenReady_Start_SelectsStarting               : Test_Execution_WhenReady_Start_SelectsStarting;
+    Test_Execution_WhenStarting_Start_Aborts                     : Test_Execution_WhenStarting_Start_Aborts;
+    Test_F_CompareMem_DifferentSizes_DoNotMatch                  : Test_F_CompareMem_DifferentSizes_DoNotMatch;
     Test_F_DINT_TO_UDINT_LimitsNegativeToZero                    : Test_F_DINT_TO_UDINT_LimitsNegativeToZero;
+    Test_F_Equals_AtTolerance_AgreesWithNotEqual                 : Test_F_Equals_AtTolerance_AgreesWithNotEqual;
     Test_F_Equals_WithinTolerance                                : Test_F_Equals_WithinTolerance;
     Test_F_ErrorIdToString_FormatsErrorIds                       : Test_F_ErrorIdToString_FormatsErrorIds;
     Test_F_NotEqual_OutsideTolerance                             : Test_F_NotEqual_OutsideTolerance;
     Test_F_UDINT_TO_DINT_LimitsToMaxDint                         : Test_F_UDINT_TO_DINT_LimitsToMaxDint;
+    Test_ListOfInterfaces_ZeroCapacity_AddInterface_AddsItem     : Test_ListOfInterfaces_ZeroCapacity_AddInterface_AddsItem;
     Test_Logger_LogCritical_SendsMessages                        : Test_Logger_LogCritical_SendsMessages;
     Test_Logger_LogDebug_SendsMessages                           : Test_Logger_LogDebug_SendsMessages;
     Test_Logger_LogError_SendsMessages                           : Test_Logger_LogError_SendsMessages;
@@ -36,6 +43,7 @@ VAR_GLOBAL
     Test_ResultAggregate_Aborting                                : Test_ResultAggregate_Aborting;
     Test_ResultAggregate_Busy                                    : Test_ResultAggregate_Busy;
     Test_ResultAggregate_Done                                    : Test_ResultAggregate_Done;
+    Test_ResultAggregate_DoneAndAborted_Finishes                 : Test_ResultAggregate_DoneAndAborted_Finishes;
     Test_ResultAggregate_Error                                   : Test_ResultAggregate_Error;
     Test_ResultAggregate_ErrorMsg                                : Test_ResultAggregate_ErrorMsg;
     Test_ResultAggregate_Ready                                   : Test_ResultAggregate_Ready;
@@ -68,6 +76,7 @@ VAR_GLOBAL
     Test_Stream_AddRead_ULINT_AfterByteIsAligned                 : Test_Stream_AddRead_ULINT_AfterByteIsAligned;
     Test_Stream_AddRead_ULINT_WithArgType                        : Test_Stream_AddRead_ULINT_WithArgType;
     Test_Stream_BufferResizes                                    : Test_Stream_BufferResizes;
+    Test_Stream_Init_OutOfMemory_LeavesEmptyStream               : Test_Stream_Init_OutOfMemory_LeavesEmptyStream;
 END_VAR
 ]]></Declaration>
   </GVL>

@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="Test_Execution_WhenBusy_Start_KeepsRunning" Id="{9b09bbf0-0224-48f4-ad0b-a1241c206c00}" SpecialFunc="None">
+    <Declaration><![CDATA[// Protects against: T_Execution.Start calling SetError when already busy. That clears Busy, so the caller sees an error
+// while the server is still running the job, and the server's SetDone is then ignored.
+// Expected to fail until a rejected Start leaves the current state alone.
+{attribute 'Name' := 'When busy, a second Start does not stop the running execution'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution'}
+FUNCTION_BLOCK Test_Execution_WhenBusy_Start_KeepsRunning EXTENDS T_TclTestBase
+VAR
+    Execution : T_Execution;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution.Clear();
+
+// Act
+Execution.Start();
+Execution.SetBusy();
+Execution.Start(); // rejected - the first is still running
+
+// Assert
+Check(Execution.Busy, 'Execution.Busy is FALSE - a second Start stopped the running execution');
+
+Execution.SetDone(); // the server finishes the first request
+Check(Execution.Done, 'Execution.Done is FALSE - the running execution could not finish after a second Start');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{a213b92a-5170-45b3-90fe-f83863e5734b}" />
+    <Method Name="CleanUp" Id="{d184a780-8283-4c87-b1cf-d46a9a7f2ad5}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Execution.Clear();
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

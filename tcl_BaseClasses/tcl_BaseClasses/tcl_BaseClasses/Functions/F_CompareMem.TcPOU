@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
   <POU Name="F_CompareMem" Id="{19911ef6-ff93-4ad5-9f7f-7d2bd59a1316}" SpecialFunc="None">
-    <Declaration><![CDATA[FUNCTION F_CompareMem : BOOL // TRUE if blocks match
+    <Declaration><![CDATA[FUNCTION F_CompareMem : BOOL // TRUE if the blocks are the same size and hold the same bytes
 VAR_INPUT
     Source      : ANY;
     Destination : ANY;
@@ -11,7 +11,11 @@ VAR
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[Result := MEMCMP(pBuf1 := Source.pValue,
+      <ST><![CDATA[IF Source.diSize <> Destination.diSize THEN
+    RETURN; // blocks of different sizes never match (and comparing them would read past the smaller one)
+END_IF
+
+Result := MEMCMP(pBuf1 := Source.pValue,
                  pBuf2 := Destination.pValue,
                  n     := F_DINT_TO_UDINT(Source.diSize));
 

@@ -28,6 +28,33 @@
     <Compile Include="PlcTask.TcTTO">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="TF1140 Tests\Stream\General\Test_Stream_Init_OutOfMemory_LeavesEmptyStream.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\List Of Interfaces\Test_ListOfInterfaces_ZeroCapacity_AddInterface_AddsItem.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Functions\Test_F_CompareMem_DifferentSizes_DoNotMatch.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Functions\Test_F_Equals_AtTolerance_AgreesWithNotEqual.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Execution\Test_Execution_WhenBusy_Start_Aborts.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Execution\Test_Execution_WhenStarting_Start_Aborts.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Execution\Test_Execution_WhenReady_Abort_DoesNotBlockStart.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Execution Result Aggregate\Test_ResultAggregate_DoneAndAborted_Finishes.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TF1140 Tests\Change Monitoring\Test_DetectOnlineChange_WithoutOnlineChange_NotDetected.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="TF1140 Tests\Common\T_TclTestBase.TcPOU">
       <SubType>Code</SubType>
     </Compile>
@@ -237,6 +264,8 @@
     <Folder Include="GVLs" />
     <Folder Include="TF1140 Tests" />
     <Folder Include="TF1140 Tests\Common" />
+    <Folder Include="TF1140 Tests\List Of Interfaces" />
+    <Folder Include="TF1140 Tests\Change Monitoring" />
     <Folder Include="TF1140 Tests\Execution" />
     <Folder Include="TF1140 Tests\Execution Result Aggregate" />
     <Folder Include="TF1140 Tests\Functions" />

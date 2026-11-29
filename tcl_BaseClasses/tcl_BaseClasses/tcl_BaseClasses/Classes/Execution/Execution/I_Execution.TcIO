@@ -60,7 +60,7 @@ END_VAR
       </Get>
     </Property>
     <Method Name="Start" Id="{28e25cff-ad88-0708-05e8-5a4e484e10dc}" FolderPath="Methods\">
-      <Declaration><![CDATA[METHOD Start : I_ExecutionResult;
+      <Declaration><![CDATA[METHOD Start : I_ExecutionResult
 VAR_INPUT
 END_VAR
 ]]></Declaration>

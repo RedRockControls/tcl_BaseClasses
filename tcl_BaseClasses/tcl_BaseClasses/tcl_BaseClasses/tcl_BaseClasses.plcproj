@@ -18,9 +18,10 @@
     <Company>Red Rock Controls Limited</Company>
     <Released>false</Released>
     <Title>tcl_BaseClasses</Title>
-    <ProjectVersion>1.1.81.0</ProjectVersion>
+    <ProjectVersion>1.1.82.0</ProjectVersion>
     <Author>Roger Christopher</Author>
-    <Description>Refactored to naming conventions</Description>
+    <Description>
+    </Description>
     <LibraryCategories>
       <LibraryCategory>
         <Id>{0d08a09c-9493-4b37-a26c-544e7211ff2d}</Id>
@@ -253,6 +254,9 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="Functions\F_Toggle.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Functions\F_TypeClassToString.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="Functions\F_UDINT_TO_DINT.TcPOU">

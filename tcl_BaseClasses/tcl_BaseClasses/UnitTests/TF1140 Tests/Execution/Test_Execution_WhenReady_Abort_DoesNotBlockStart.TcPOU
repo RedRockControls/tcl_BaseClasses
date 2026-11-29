@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="Test_Execution_WhenReady_Abort_DoesNotBlockStart" Id="{91ce069a-013b-4389-ae25-072dd12a43ea}" SpecialFunc="None">
+    <Declaration><![CDATA[// Protects against: T_Execution.Abort setting Aborting even when nothing is running. Nothing then calls SetAborted,
+// so every Start is refused "while aborting" until Clear. Expected to fail until Abort is ignored when idle.
+{attribute 'Name' := 'When ready, Abort does not stop the next Start'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution'}
+FUNCTION_BLOCK Test_Execution_WhenReady_Abort_DoesNotBlockStart EXTENDS T_TclTestBase
+VAR
+    Execution : T_Execution;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution.Clear();
+
+// Act
+Execution.Abort(); // nothing to abort
+Execution.Start();
+
+// Assert
+CheckEqual_STRING(Execution.ErrorMsg, '', 'Execution.ErrorMsg after Start following an Abort with nothing running');
+Check(Execution.Starting, 'Execution.Starting is FALSE - an Abort with nothing running blocked Start');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{8f198836-c442-4e83-b822-bd174632e75a}" />
+    <Method Name="CleanUp" Id="{57b1c1b6-62f9-4bdc-8ffe-366ff028047d}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Execution.Clear();
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

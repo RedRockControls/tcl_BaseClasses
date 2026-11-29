@@ -3,7 +3,7 @@
   <POU Name="T_FallingEdge" Id="{0a565260-f94b-034b-35fb-51ec95acf4da}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK T_FallingEdge
 VAR
-    F_TRIG1 : F_TRIG;
+    Trigger : F_TRIG;
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -19,7 +19,7 @@ END_VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[EdgeDetected := F_TRIG1.Q;
+          <ST><![CDATA[EdgeDetected := Trigger.Q;
 ]]></ST>
         </Implementation>
       </Get>
@@ -31,8 +31,8 @@ VAR_INPUT
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[F_TRIG1(CLK := Value);
-Test := F_TRIG1.Q;
+        <ST><![CDATA[Trigger(CLK := Value);
+Test := Trigger.Q;
 ]]></ST>
       </Implementation>
     </Method>

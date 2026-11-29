@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="Test_Execution_WhenBusy_Start_Aborts" Id="{28b4f1a0-cb21-4588-812b-c15dece8729c}" SpecialFunc="None">
+    <Declaration><![CDATA[// Protects against: a Start while busy being ignored or treated as a new request. It is a fault in the calling
+// sequence, so the running execution is aborted (an error is logged) and ends up Aborted.
+// Also checks that Start still returns a valid interface, so the caller can monitor it.
+{attribute 'Name' := 'When busy, a second Start aborts the execution'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution'}
+FUNCTION_BLOCK Test_Execution_WhenBusy_Start_Aborts EXTENDS T_TclTestBase
+VAR
+    Execution : T_Execution;
+    Result    : I_ExecutionResult;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution.Clear();
+
+// Act
+Execution.Start();
+Execution.SetBusy();
+Result := Execution.Start(); // sequence fault - the first is still running
+
+// Assert
+Check(Result <> 0, 'Start returned a null interface - the caller would page fault monitoring it');
+Check(Execution.Aborting, 'Execution.Aborting is FALSE - a Start while busy must abort the running execution');
+
+Execution.SetAborted(); // the server reacts to Aborting
+Check(Execution.Aborted, 'Execution.Aborted is FALSE after the server called SetAborted');
+Check(Execution.Ready, 'Execution.Ready is FALSE after the abort - the caller cannot start again');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{0ee88c33-bcb5-4540-91dc-13357575a279}" />
+    <Method Name="CleanUp" Id="{910cf5bc-f846-4db5-a5de-4d395adf83b3}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Execution.Clear();
+Result := 0;
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

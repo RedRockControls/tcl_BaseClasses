@@ -16,7 +16,7 @@ END_VAR
     __SYSTEM.TYPE_CLASS.TYPE_BYTE          : Result := 'BYTE';
     __SYSTEM.TYPE_CLASS.TYPE_WORD          : Result := 'WORD';
     __SYSTEM.TYPE_CLASS.TYPE_DWORD         : Result := 'DWORD';
-    __SYSTEM.TYPE_CLASS.TYPE_LWORD         : Result := 'DWORD';
+    __SYSTEM.TYPE_CLASS.TYPE_LWORD         : Result := 'LWORD';
     __SYSTEM.TYPE_CLASS.TYPE_SINT          : Result := 'SINT';
     __SYSTEM.TYPE_CLASS.TYPE_INT           : Result := 'INT';
     __SYSTEM.TYPE_CLASS.TYPE_DINT          : Result := 'DINT';

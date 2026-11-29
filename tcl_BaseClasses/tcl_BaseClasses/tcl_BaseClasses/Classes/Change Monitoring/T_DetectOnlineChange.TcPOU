@@ -1,10 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="T_DetectOnlineChange" Id="{424d8bc0-80ad-4ff2-af04-d54ec3aa7c3d}" SpecialFunc="None">
     <Declaration><![CDATA[{attribute 'no_explicit_call':= 'do not call this POU directly'}
-FUNCTION_BLOCK T_DetectOnlineChange
+FUNCTION_BLOCK T_DetectOnlineChange // Declaring the test in a class allows detection at multiple points in the program - F_DetectOnlineChange only works once
 VAR
-    StoredOnlineChangeCnt : UDINT := 99;
+    StoredOnlineChangeCount : UDINT;
+    Primed                  : BOOL; // FALSE until the first CyclicUpdate has stored the count
 	_OnlineChangeDetected : BOOL;
 END_VAR
 ]]></Declaration>
@@ -15,10 +16,14 @@ END_VAR
       <Declaration><![CDATA[METHOD CyclicUpdate
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF TwinCAT_SystemInfoVarList._AppInfo.OnlineChangeCnt <> StoredOnlineChangeCnt THEN
-    _OnlineChangeDetected  := TRUE;
-    StoredOnlineChangeCnt := TwinCAT_SystemInfoVarList._AppInfo.OnlineChangeCnt;
+        <ST><![CDATA[// OnlineChangeDetected is TRUE for the one CyclicUpdate after an online change
+IF NOT Primed THEN
+    StoredOnlineChangeCount := TwinCAT_SystemInfoVarList._AppInfo.OnlineChangeCnt;
+    Primed                  := TRUE;
 END_IF
+
+_OnlineChangeDetected   := TwinCAT_SystemInfoVarList._AppInfo.OnlineChangeCnt <> StoredOnlineChangeCount;
+StoredOnlineChangeCount := TwinCAT_SystemInfoVarList._AppInfo.OnlineChangeCnt;
 ]]></ST>
       </Implementation>
     </Method>

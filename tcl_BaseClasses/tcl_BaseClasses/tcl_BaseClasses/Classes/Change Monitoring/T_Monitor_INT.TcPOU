@@ -4,11 +4,11 @@
     <Declaration><![CDATA[{attribute 'no_explicit_call':= 'do not call this POU directly'}
 FUNCTION_BLOCK T_Monitor_INT
 VAR
-    _CurrentValue  : INT := UnlikelyValue; 
+    _CurrentValue  : INT := UNLIKELY_VALUE; 
     _Changed       : BOOL;
 END_VAR
 VAR CONSTANT
-	UnlikelyValue : INT := 12345;
+	UNLIKELY_VALUE : INT := 12345;
 END_VAR]]></Declaration>
     <Implementation>
       <ST><![CDATA[]]></ST>
@@ -45,7 +45,7 @@ CyclicUpdate  := _Changed;
       <Declaration><![CDATA[METHOD Reset
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[_CurrentValue := UnlikelyValue;
+        <ST><![CDATA[_CurrentValue := UNLIKELY_VALUE;
 _Changed      := FALSE;
 ]]></ST>
       </Implementation>

@@ -3,17 +3,17 @@
   <POU Name="T_SquareWave" Id="{b035f7ff-e211-4c60-8a51-254ce2e5934f}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK T_SquareWave
 VAR
-    OnTimer_Mark  : T_OnTimer(PresetTime := 0.5);
-    OnTimer_Space : T_Ontimer(PresetTime := 0.5);
+    MarkTimer     : T_OnTimer(PresetTime := 0.5);
+    SpaceTimer    : T_OnTimer(PresetTime := 0.5);
     _Output       : BOOL;
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[IF OnTimer_Mark.Delay(_Output) THEN
+      <ST><![CDATA[IF MarkTimer.Delay(_Output) THEN
     _Output := FALSE;
 END_IF
 
-IF OnTimer_Space.Delay(NOT _Output) THEN
+IF SpaceTimer.Delay(NOT _Output) THEN
     _Output := TRUE;
 END_IF
 ]]></ST>
@@ -30,8 +30,8 @@ VAR_INPUT
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[OnTimer_Mark.PresetTime  := MarkDuration;
-OnTimer_Space.PresetTime := SpaceDuration;
+        <ST><![CDATA[MarkTimer.PresetTime  := MarkDuration;
+SpaceTimer.PresetTime := SpaceDuration;
 ]]></ST>
       </Implementation>
     </Method>

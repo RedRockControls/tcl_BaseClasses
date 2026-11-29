@@ -1,9 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="F_Inc" Id="{4439e9c9-0e51-40cb-8b1b-78607b8cb559}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION F_Inc : BOOL
 VAR_INPUT
-    in : ANY_INT;
+    In : ANY_INT;
 END_VAR
 VAR
     pSINT  : POINTER TO SINT;
@@ -20,53 +20,54 @@ VAR
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[CASE in.TypeClass OF
+      <ST><![CDATA[CASE In.TypeClass OF
     __SYSTEM.TYPE_CLASS.TYPE_SINT:
-        pSINT  := in.pValue;
-        pSint^ := pSint^ + 1;
+        pSINT  := In.pValue;
+        pSINT^ := pSINT^ + 1;
 
     __SYSTEM.TYPE_CLASS.TYPE_INT:
-        pINT  := in.pValue;
+        pINT  := In.pValue;
         pINT^ := pINT^ + 1;
 
     __SYSTEM.TYPE_CLASS.TYPE_DINT:
-        pDINT  := in.pValue;
+        pDINT  := In.pValue;
         pDINT^ := pDINT^ + 1;
 
     __SYSTEM.TYPE_CLASS.TYPE_LINT:
-        pLINT  := in.pValue;
+        pLINT  := In.pValue;
         pLINT^ := pLINT^ + 1;
 
     __SYSTEM.TYPE_CLASS.TYPE_USINT:
-        pUSINT  := in.pValue;
+        pUSINT  := In.pValue;
         pUSINT^ := pUSINT^ + 1;
 
     __SYSTEM.TYPE_CLASS.TYPE_UINT:
-        pUINT  := in.pValue;
+        pUINT  := In.pValue;
         pUINT^ := pUINT^ + 1;
 
     __SYSTEM.TYPE_CLASS.TYPE_UDINT:
-        pUDINT  := in.pValue;
+        pUDINT  := In.pValue;
         pUDINT^ := pUDINT^ + 1;
 
     __SYSTEM.TYPE_CLASS.TYPE_ULINT:
-        pULINT  := in.pValue;
+        pULINT  := In.pValue;
         pULINT^ := pULINT^ + 1;
 		
     __SYSTEM.TYPE_CLASS.TYPE_BYTE:
-        pBYTE  := in.pValue;
+        pBYTE  := In.pValue;
         pBYTE^ := pBYTE^ + 1;
 		
     __SYSTEM.TYPE_CLASS.TYPE_WORD:
-        pWORD  := in.pValue;
+        pWORD  := In.pValue;
         pWORD^ := pWORD^ + 1;
 		
     __SYSTEM.TYPE_CLASS.TYPE_DWORD:
-        pDWORD  := in.pValue;
+        pDWORD  := In.pValue;
         pDWORD^ := pDWORD^ + 1;
 		
-		
+	F_Inc := TRUE;		
 END_CASE
+
 ]]></ST>
     </Implementation>
   </POU>

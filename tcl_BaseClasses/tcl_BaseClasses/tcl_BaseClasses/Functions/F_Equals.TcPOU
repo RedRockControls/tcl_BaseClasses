@@ -13,7 +13,7 @@ END_VAR
 ]]></Declaration>
     <Implementation>
       <ST><![CDATA[Difference := ABS(In1 - In2);
-F_Equals   := Difference < Delta;
+F_Equals   := Difference <= Delta; // within tolerance includes the boundary; F_NotEqual is the opposite (> Delta)
 ]]></ST>
     </Implementation>
   </POU>

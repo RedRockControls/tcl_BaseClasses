@@ -1,14 +1,15 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="T_ListOfInterfaces" Id="{8cd93532-dbda-456f-bbd3-f5447d66716c}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK T_ListOfInterfaces IMPLEMENTS I_ListOfInterfaces
 VAR
-    {attribute 'analysis' := '-33'} // inhibit unused variable warning
-    DynamicMemoryManager : FB_DynMem_Manager;
-    Buffer               : FB_DynMem_Buffer(ipMemMan := DynamicMemoryManager);
-    pInterface           : POINTER TO I_ListItem;
-    _Count               : DINT;
-    Capacity             : DINT;
+    pMemory    : POINTER TO BYTE;       // allocated with __NEW
+    pInterface : POINTER TO I_ListItem; // the same memory, as an array of interface references
+    _Count     : DINT;
+    Capacity   : DINT;
+END_VAR
+VAR CONSTANT
+    MIN_CAPACITY : DINT := 4; // size of the first allocation for a list created with Capacity 0
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -16,6 +17,45 @@ END_VAR
     </Implementation>
     <Folder Name="Methods" Id="{88ea0914-3836-4c42-892b-eaef76e9b52e}" />
     <Folder Name="Properties" Id="{ebcc07c5-4fc8-427f-8482-a63a96860394}" />
+    <Method Name="_Grow" Id="{4d243b82-abaa-4d5f-a9db-16752ecb4cf2}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PRIVATE _Grow : BOOL // TRUE if the list now has room for NewCapacity items, FALSE if out of memory (list left unchanged)
+VAR_INPUT
+    NewCapacity : DINT;
+END_VAR
+VAR
+    NewBufferSize : UDINT;
+    pNewMemory    : POINTER TO BYTE;
+    Address       : PVOID; // converts between the two pointer types, as Buffer.pBuffer did
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[NewBufferSize := DINT_TO_UDINT(NewCapacity) * SIZEOF(PVOID);
+pNewMemory := __NEW(BYTE, NewBufferSize);
+
+IF pNewMemory = 0 THEN
+    RETURN;
+END_IF
+
+MEMSET(destAddr := pNewMemory,
+       fillByte := 0,
+       n        := DINT_TO_UDINT(NewCapacity) * SIZEOF(PVOID));
+
+IF pMemory <> 0 THEN
+    MEMCPY(destAddr := pNewMemory,
+           srcAddr  := pMemory,
+           n        := DINT_TO_UDINT(_Count) * SIZEOF(PVOID));
+
+    __DELETE(pMemory);
+END_IF
+
+Address    := pNewMemory;
+pMemory    := pNewMemory;
+pInterface := Address;
+Capacity   := NewCapacity; // only once the memory is there
+_Grow      := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="AddInterface" Id="{04e8f8ff-97bb-4947-a245-a88e84e218b0}" FolderPath="Methods\">
       <Declaration><![CDATA[METHOD AddInterface
 VAR_INPUT
@@ -23,19 +63,14 @@ VAR_INPUT
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF _Count = Capacity THEN
-    Capacity := Capacity * 2;
-    Buffer.Resize(nSize     := DINT_TO_UDINT(Capacity) * SIZEOF(PVOID),
-                  bPreserve := TRUE,
-                  bReset    := FALSE);
-
-    pInterface := Buffer.pBuffer;
+        <ST><![CDATA[IF _Count >= Capacity OR pInterface = 0 THEN
+    IF NOT _Grow(NewCapacity := MAX(Capacity * 2, MIN_CAPACITY)) THEN
+        RETURN; // out of router memory - nothing added
+    END_IF
 END_IF
 
-IF pInterface <> 0 THEN
-    pInterface[_Count] := InterfacePointer;
-    _Count             := _Count + 1;
-END_IF
+pInterface[_Count] := InterfacePointer;
+_Count             := _Count + 1;
 ]]></ST>
       </Implementation>
     </Method>
@@ -45,14 +80,13 @@ VAR_INPUT
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF pInterface = 0 THEN
-    // Buffer was not allocated during Fb_init. Try again...
-    Buffer.CreateBuffer(nSize  := DINT_TO_UDINT(Capacity) * SIZEOF(PVOID),
-                        bReset := TRUE);
+        <ST><![CDATA[IF pMemory <> 0 THEN
+    MEMSET(destAddr := pMemory,
+           fillByte := 0,
+           n        := DINT_TO_UDINT(Capacity) * SIZEOF(PVOID));
 END_IF
 
-Buffer.Clear();
-_Count := 0;
+_Count := 0; // if FB_init could not allocate the list, the next AddInterface tries again
 ]]></ST>
       </Implementation>
     </Method>
@@ -76,8 +110,9 @@ VAR_INPUT
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF NOT bInCopyCode THEN
-    Buffer.DeleteBuffer();
+        <ST><![CDATA[IF NOT bInCopyCode AND pMemory <> 0 THEN
+    __DELETE(pMemory);
+    pMemory    := 0;
     pInterface := 0;
 END_IF
 ]]></ST>
@@ -92,12 +127,9 @@ VAR_INPUT
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[Buffer.CreateBuffer(nSize  := DINT_TO_UDINT(Capacity) * SIZEOF(PVOID),
-                    bReset := TRUE);
-
-pInterface := Buffer.pBuffer;
-
-THIS^.Capacity := Capacity;
+        <ST><![CDATA[IF NOT bInCopyCode AND Capacity > 0 THEN
+    _Grow(NewCapacity := Capacity); // if this fails, the list starts empty and the first AddInterface tries again
+END_IF
 ]]></ST>
       </Implementation>
     </Method>

@@ -3,15 +3,15 @@
   <POU Name="F_DINT_TO_UDINT" Id="{dd87d6bf-a853-4d68-a3ac-b6aba78de549}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION F_DINT_TO_UDINT : UDINT
 VAR_INPUT
-    value : DINT;
+    Value : DINT;
 END_VAR
 VAR
-    inRangeValue : DINT;
+    InRangeValue : DINT;
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[inRangeValue    := MAX(0, value); // Only positive values allowe as inputs...
-F_DINT_TO_UDINT := DINT_TO_UDINT(inRangeValue);
+      <ST><![CDATA[InRangeValue    := MAX(0, Value); // Only positive values allowed as inputs...
+F_DINT_TO_UDINT := DINT_TO_UDINT(InRangeValue);
 ]]></ST>
     </Implementation>
   </POU>

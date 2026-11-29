@@ -39,7 +39,7 @@ END_VAR
       </Implementation>
     </Method>
     <Method Name="Test" Id="{24bc92f7-bd36-0ba0-0222-49588d079fd0}" FolderPath="Methods\">
-      <Declaration><![CDATA[METHOD Test : BOOL;
+      <Declaration><![CDATA[METHOD Test : BOOL
 VAR_INPUT
     Value : ANY_NUM;
 END_VAR

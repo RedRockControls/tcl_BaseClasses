@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="Test_Stream_Init_OutOfMemory_LeavesEmptyStream" Id="{61497887-4339-46b2-bcc0-2382a4b30fa3}" SpecialFunc="None">
+    <Declaration><![CDATA[// Protects against: T_Stream.Init not checking the result of __NEW. It sets StreamLength even when the allocation fails,
+// so the stream reports room for data and the next Add_ or Clear writes through a null pointer.
+// Expected to fail until Init sets StreamLength to 0 when there is no buffer.
+// TwinCAT may log a router memory message when this test runs.
+{attribute 'Name' := 'Init that cannot allocate the buffer leaves an empty stream'}
+{attribute 'Category' := 'tcl_BaseClasses/Stream/General'}
+FUNCTION_BLOCK Test_Stream_Init_OutOfMemory_LeavesEmptyStream EXTENDS T_TclTestBase
+VAR
+    Stream     : T_Stream(StreamLength := 2);
+    HugeLength : UDINT := 16#FFFF_FF00; // far more than the router memory, so __NEW fails
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Stream.Init(2);
+
+// Act
+Stream.Init(HugeLength);
+
+// Assert
+Check(Stream.BufferAddress = 0, 'A 4 GB buffer was allocated - this test needs the allocation to fail');
+CheckEqual_ULINT(Stream.StreamLength, 0, 'Stream.StreamLength with no buffer (so the next write goes to address 0)');
+
+// Don't write to the stream here: with the bug, that would write through a null pointer.
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{5538b1d0-9fc3-4ef3-a3e8-24a328926412}" />
+    <Method Name="CleanUp" Id="{32f36a0c-91e0-4f40-b386-eed8af0c5217}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Stream.Init(2); // initial size
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,13 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.15">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="T_ResultAggregate" Id="{454a147b-6226-4993-b56f-2debc6963635}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK T_ResultAggregate IMPLEMENTS I_ExecutionResult
 VAR
-	Results : ARRAY[0..ResultsUpperBound] OF I_ExecutionResult;
+	Results : ARRAY[0..RESULTS_UPPER_BOUND] OF I_ExecutionResult;
 	Count   : UINT;
 END_VAR
 VAR CONSTANT
-	ResultsUpperBound : UINT := 99;
+	RESULTS_UPPER_BOUND : UINT := 99;
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -18,15 +18,14 @@ END_VAR
     <Method Name="Abort" Id="{823e1046-db4f-4d09-9568-14fdd383baa5}" FolderPath="Methods\">
       <Declaration><![CDATA[METHOD Abort
 VAR
-    i      : DINT;
+    Index  : UINT;
     Result : I_ExecutionResult;
-    IP     : I_ListItem;
 END_VAR
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[IF Count > 0 THEN
-	FOR i := 0 TO Count - 1 DO
-		Result := Results[i];
+	FOR Index := 0 TO Count - 1 DO
+		Result := Results[Index];
 		IF Result <> 0 THEN
             Result.Abort(); 
         END_IF
@@ -40,20 +39,25 @@ END_IF
 ]]></Declaration>
       <Get Name="Get" Id="{089695a4-b523-4d4a-936a-6af96a3618ab}">
         <Declaration><![CDATA[VAR
-    i      : UINT;
-    Result : I_ExecutionResult;
+    Index     : UINT;
+    Result    : I_ExecutionResult;
+    AnyActive : BOOL;
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[Aborted := TRUE;
+          <ST><![CDATA[// Aborted once nothing is still running and at least one result was aborted (the rest may be done)
+Aborted := FALSE;
 IF Count > 0 THEN
-	FOR i := 0 TO Count - 1 DO
-		Result := Results[i];
-		IF Result <> 0 THEN
-			Aborted := Aborted AND Result.Aborted; // Done if all result.aborted
-		END_IF
-	END_FOR
+    FOR Index := 0 TO Count - 1 DO
+        Result := Results[Index];
+        IF Result <> 0 THEN
+            Aborted   := Aborted OR Result.Aborted;
+            AnyActive := AnyActive OR Result.Starting OR Result.Busy OR Result.Aborting;
+        END_IF
+    END_FOR
 END_IF
+
+Aborted := Aborted AND NOT AnyActive;
 ]]></ST>
         </Implementation>
       </Get>
@@ -63,16 +67,15 @@ END_IF
 ]]></Declaration>
       <Get Name="Get" Id="{2f0cce7d-e42e-4e78-ab16-881c7500c8f4}">
         <Declaration><![CDATA[VAR
-    i      : DINT;
+    Index  : UINT;
     Result : I_ExecutionResult;
-    IP     : I_ListItem;
 END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[Aborting := FALSE;
 IF Count > 0 THEN
-	FOR i := 0 TO Count - 1 DO
-		Result := Results[i];
+	FOR Index := 0 TO Count - 1 DO
+		Result := Results[Index];
 		IF Result <> 0 THEN
             Aborting := Aborting OR Result.Aborting; // Busy if any result.aborting
         END_IF
@@ -89,10 +92,12 @@ VAR_INPUT
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[IF Count <= ResultsUpperBound THEN
-	Results[Count] := Result;
-	F_Inc(Count);
-	AddResult := TRUE;
+        <ST><![CDATA[IF Result <> 0 THEN
+	IF Count <= RESULTS_UPPER_BOUND THEN
+		Results[Count] := Result;
+		F_Inc(Count);
+		AddResult := TRUE;
+	END_IF
 END_IF
 ]]></ST>
       </Implementation>
@@ -102,16 +107,15 @@ END_IF
 ]]></Declaration>
       <Get Name="Get" Id="{bd41bfee-b27b-4e3a-ab02-258529323929}">
         <Declaration><![CDATA[VAR
-    i      : DINT;
+    Index  : UINT;
     Result : I_ExecutionResult;
-    IP     : I_ListItem;
 END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[Busy := FALSE;
 IF Count > 0 THEN
-	FOR i := 0 TO Count - 1 DO
-		Result := Results[i];
+	FOR Index := 0 TO Count - 1 DO
+		Result := Results[Index];
 		IF Result <> 0 THEN
             Busy := Busy OR Result.Busy; // Busy if any result.busy
         END_IF
@@ -124,14 +128,14 @@ END_IF
     <Method Name="Clear" Id="{df7f106c-b618-4f10-b8d6-6d0167d310bd}" FolderPath="Methods\">
       <Declaration><![CDATA[METHOD Clear
 VAR
-    i      : UINT;
+    Index  : UINT;
     Result : I_ExecutionResult;
 END_VAR
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[IF Count > 0 THEN
-    FOR i := 0 TO Count - 1 DO
-		Result := Results[i];
+    FOR Index := 0 TO Count - 1 DO
+		Result := Results[Index];
 		IF Result <> 0 THEN
 			Result.Clear(); 
 		END_IF
@@ -149,16 +153,15 @@ Count := 0;
 ]]></Declaration>
       <Get Name="Get" Id="{c4bb208c-06a6-4f15-bd7e-21167842ac8a}">
         <Declaration><![CDATA[VAR
-    i      : DINT;
+    Index  : UINT;
     Result : I_ExecutionResult;
-    IP     : I_ListItem;
 END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[Done := TRUE;
 IF Count > 0 THEN
-	FOR i := 0 TO Count - 1 DO
-		Result := Results[i];
+	FOR Index := 0 TO Count - 1 DO
+		Result := Results[Index];
 		IF Result <> 0 THEN
 			Done := Done AND Result.Done; // Done if all result.done
 		END_IF
@@ -173,16 +176,15 @@ END_IF
 ]]></Declaration>
       <Get Name="Get" Id="{91812656-fd9e-4b5c-81cd-f800b7ec4a61}">
         <Declaration><![CDATA[VAR
-    i      : DINT;
+    Index  : UINT;
     Result : I_ExecutionResult;
-    IP     : I_ListItem;
 END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[Error := FALSE;
 IF Count > 0 THEN
-	FOR i := 0 TO Count - 1 DO
-		Result := Results[i];
+	FOR Index := 0 TO Count - 1 DO
+		Result := Results[Index];
 		IF Result <> 0 THEN
 			Error := Error OR Result.Error; // Error if any result.error
 		END_IF
@@ -197,16 +199,15 @@ END_IF
 ]]></Declaration>
       <Get Name="Get" Id="{3467fcda-438a-4236-b19a-6581ebd53bc0}">
         <Declaration><![CDATA[VAR
-    i      : DINT;
+    Index  : UINT;
     Result : I_ExecutionResult;
-    IP     : I_ListItem;
 END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[ErrorMsg := '';
 IF Count > 0 THEN
-	FOR i := 0 TO Count - 1 DO
-		Result := Results[i];
+	FOR Index := 0 TO Count - 1 DO
+		Result := Results[Index];
 		IF Result <> 0 THEN
 			IF Result.Error THEN
 				ErrorMsg := Result.ErrorMsg;
@@ -224,16 +225,15 @@ END_IF
 ]]></Declaration>
       <Get Name="Get" Id="{cf43df40-3abf-4398-8c34-7437cb83dd24}">
         <Declaration><![CDATA[VAR
-    i      : DINT;
+    Index  : UINT;
     Result : I_ExecutionResult;
-    IP     : I_ListItem;
 END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[Ready := TRUE;
 IF Count > 0 THEN
-	FOR i := 0 TO Count - 1 DO
-		Result := Results[i];
+	FOR Index := 0 TO Count - 1 DO
+		Result := Results[Index];
 		IF Result <> 0 THEN
             Ready := Ready AND Result.Ready; // Ready if all result.ready
         END_IF
@@ -259,16 +259,15 @@ END_VAR
 ]]></Declaration>
       <Get Name="Get" Id="{2e0abc97-0bc7-417d-82b2-f39447040b3d}">
         <Declaration><![CDATA[VAR
-    i      : DINT;
+    Index  : UINT;
     Result : I_ExecutionResult;
-    IP     : I_ListItem;
 END_VAR
 ]]></Declaration>
         <Implementation>
           <ST><![CDATA[Starting := FALSE;
 IF Count > 0 THEN
-	FOR i := 0 TO Count - 1 DO
-		Result := Results[i];
+	FOR Index := 0 TO Count - 1 DO
+		Result := Results[Index];
 		IF Result <> 0 THEN
             Starting := Starting OR Result.Starting; // Starting if any result.starting
         END_IF

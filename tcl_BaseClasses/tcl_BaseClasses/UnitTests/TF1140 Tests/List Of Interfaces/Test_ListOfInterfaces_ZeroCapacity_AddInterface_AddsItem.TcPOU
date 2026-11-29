@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="Test_ListOfInterfaces_ZeroCapacity_AddInterface_AddsItem" Id="{596a030d-0534-4e8e-889b-9bfe773e87b1}" SpecialFunc="None">
+    <Declaration><![CDATA[// Protects against: T_ListOfInterfaces.AddInterface growing by Capacity * 2, which stays 0 when the list starts at 0.
+// The resize to 0 bytes fails, so the item is silently dropped (or, if the allocator returned a block, written past it).
+// Expected to fail until the list grows to at least one item.
+{attribute 'Name' := 'A list created with Capacity 0 grows when an item is added'}
+{attribute 'Category' := 'tcl_BaseClasses/List Of Interfaces'}
+FUNCTION_BLOCK Test_ListOfInterfaces_ZeroCapacity_AddInterface_AddsItem EXTENDS T_TclTestBase
+VAR
+    List          : T_ListOfInterfaces(Capacity := 0);
+    Item          : T_Execution; // any FB that implements I_ListItem
+    ItemRef       : I_ListItem;
+    ListInterface : I_ListItem;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+List.Clear();
+ItemRef := Item;
+
+// Act
+List.AddInterface(ItemRef);
+ListInterface := List.GetInterface(0);
+
+// Assert
+CheckEqual_DINT(List.Count, 1, 'List.Count after adding an item to a list created with Capacity 0');
+Check(ListInterface = ItemRef, 'List.GetInterface(0) is not the item that was added');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{edcd13bd-19cb-4a5f-adc4-1fd4ad509d5f}" />
+    <Method Name="CleanUp" Id="{357dff06-6200-4a4e-b3e0-388c5e7970e2}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[List.Clear();
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

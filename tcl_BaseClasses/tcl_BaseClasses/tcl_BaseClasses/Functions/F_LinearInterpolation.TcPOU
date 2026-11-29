@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="F_LinearInterpolation" Id="{1eeec38b-a22e-4177-95eb-4effb085f554}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION F_LinearInterpolation : LREAL
 VAR_INPUT
@@ -11,7 +11,11 @@ VAR
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[IF F_InLimits(Interval, 0.0, 1.0) THEN
+      <ST><![CDATA[IF Interval < 0.0 THEN
+	F_LinearInterpolation := 0.0;
+ELSIF Interval > 1.0 THEN
+	F_LinearInterpolation := 1.0;
+ELSE
     F_LinearInterpolation := LowerBound + Interval * (UpperBound - LowerBound);
 END_IF
 ]]></ST>

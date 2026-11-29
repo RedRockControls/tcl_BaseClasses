@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="Test_F_Equals_AtTolerance_AgreesWithNotEqual" Id="{1ee1cfd2-b036-44de-9175-cd6c2cdcb460}" SpecialFunc="None">
+    <Declaration><![CDATA[// Protects against: F_Equals using "< Delta" and F_NotEqual using "> Delta", so at a difference of exactly Delta
+// both return FALSE. Expected to fail until one of them includes the boundary.
+{attribute 'Name' := 'F_Equals and F_NotEqual are opposites when the difference equals Delta'}
+{attribute 'Category' := 'tcl_BaseClasses/Functions'}
+FUNCTION_BLOCK Test_F_Equals_AtTolerance_AgreesWithNotEqual EXTENDS T_TclTestBase
+VAR
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Act / Assert - 1.0, 1.5 and 0.5 are exact in LREAL, so the difference is exactly Delta
+Check(F_Equals(1.0, 1.5, 0.5) <> F_NotEqual(1.0, 1.5, 0.5), 'F_Equals(1.0, 1.5, 0.5) and F_NotEqual(1.0, 1.5, 0.5) are both FALSE - one must be TRUE');
+Check(F_Equals(1.5, 1.0, 0.5) <> F_NotEqual(1.5, 1.0, 0.5), 'F_Equals(1.5, 1.0, 0.5) and F_NotEqual(1.5, 1.0, 0.5) are both FALSE - one must be TRUE');
+
+Succeed();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

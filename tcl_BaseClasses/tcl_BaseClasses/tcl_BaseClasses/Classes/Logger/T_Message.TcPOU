@@ -36,7 +36,10 @@ END_VAR
 		
 	TcEventSeverity.Verbose:
 		Result := Msg.CreateEx(TC_EVENTS.PLC_Exceptions.LogDebug, Source);
-		
+
+	ELSE
+		F_LogError(Source := 'Logger', Message := 'Unknown message severity - message not sent');
+		RETURN; // no message was created, so Msg must not be used
 END_CASE
 
 IF Result = S_OK THEN

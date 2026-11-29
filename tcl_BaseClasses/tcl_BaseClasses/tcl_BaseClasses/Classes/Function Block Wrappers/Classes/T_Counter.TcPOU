@@ -3,7 +3,7 @@
   <POU Name="T_Counter" Id="{9ae51f40-0403-4a86-af5a-dd20e2f13d36}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK T_Counter
 VAR
-    Count : DINT;
+    _Value : DINT;
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -17,8 +17,8 @@ VAR_INPUT
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[Count := Count - 1;
-Dec   := Count;
+        <ST><![CDATA[_Value := _Value - 1;
+Dec   := _Value;
 ]]></ST>
       </Implementation>
     </Method>
@@ -28,8 +28,8 @@ VAR_INPUT
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[Count := Count + 1;
-Inc   := Count;
+        <ST><![CDATA[_Value := _Value + 1;
+Inc   := _Value;
 ]]></ST>
       </Implementation>
     </Method>
@@ -40,7 +40,7 @@ VAR_INPUT
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[Count := Value;
+        <ST><![CDATA[_Value := Value;
 ]]></ST>
       </Implementation>
     </Method>
@@ -50,7 +50,7 @@ VAR_INPUT
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[Count := 0;
+        <ST><![CDATA[_Value := 0;
 ]]></ST>
       </Implementation>
     </Method>
@@ -62,7 +62,7 @@ END_VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[Value := Count;
+          <ST><![CDATA[Value := _Value;
 ]]></ST>
         </Implementation>
       </Get>
@@ -75,7 +75,7 @@ END_VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[ValueAsTArg := F_DINT(Count);
+          <ST><![CDATA[ValueAsTArg := F_DINT(_Value);
 ]]></ST>
         </Implementation>
       </Get>

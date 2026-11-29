@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+  <POU Name="Test_Execution_WhenStarting_Start_Aborts" Id="{c6b4b487-287f-423b-9032-00218142a536}" SpecialFunc="None">
+    <Declaration><![CDATA[// Protects against: a Start while starting being ignored, and SetBusy clearing Aborting so the server never sees
+// the abort. A second Start is a fault in the calling sequence, so the execution is aborted and ends up Aborted.
+{attribute 'Name' := 'When starting, a second Start aborts the execution'}
+{attribute 'Category' := 'tcl_BaseClasses/Execution'}
+FUNCTION_BLOCK Test_Execution_WhenStarting_Start_Aborts EXTENDS T_TclTestBase
+VAR
+    Execution : T_Execution;
+    Result    : I_ExecutionResult;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Arrange
+Execution.Clear();
+
+// Act
+Execution.Start();
+Result := Execution.Start(); // sequence fault - the first has not been picked up yet
+
+// Assert
+Check(Result <> 0, 'Start returned a null interface - the caller would page fault monitoring it');
+Check(Execution.Aborting, 'Execution.Aborting is FALSE - a Start while starting must abort the execution');
+
+Execution.SetBusy(); // the server picks up the request...
+Check(Execution.Aborting, 'Execution.Aborting is FALSE after SetBusy - the server never sees the abort');
+
+Execution.SetAborted(); // ...and reacts to Aborting
+Check(Execution.Aborted, 'Execution.Aborted is FALSE after the server called SetAborted');
+
+Succeed();
+]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{217672a3-90e3-4a0f-87a5-0214b39a4497}" />
+    <Method Name="CleanUp" Id="{66ae7059-3695-4377-b798-3943d7b7d576}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD PUBLIC CleanUp : BOOL // resets this test's instances, so Fast Mode can be used
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Execution.Clear();
+Result := 0;
+
+CleanUp := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>
