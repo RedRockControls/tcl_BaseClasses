@@ -8,7 +8,7 @@
     <WriteProductVersion>true</WriteProductVersion>
     <GenerateTpy>false</GenerateTpy>
     <Name>tcl_BaseClasses</Name>
-    <ProgramVersion>3.1.4026.28</ProgramVersion>
+    <ProgramVersion>3.1.4026.29</ProgramVersion>
     <Application>{6784b651-2f80-4523-a2ed-a82009209537}</Application>
     <TypeSystem>{d87bf44e-a0a9-4971-9c9d-fcf3b02ed5f9}</TypeSystem>
     <Implicit_Task_Info>{8b64dbcb-0d16-4332-ab5c-11d7458227b1}</Implicit_Task_Info>
@@ -18,7 +18,7 @@
     <Company>Red Rock Controls Limited</Company>
     <Released>false</Released>
     <Title>tcl_BaseClasses</Title>
-    <ProjectVersion>1.1.83.0</ProjectVersion>
+    <ProjectVersion>1.1.84.0</ProjectVersion>
     <Author>Roger Christopher</Author>
     <Description>
     </Description>
@@ -87,6 +87,7 @@
     <Folder Include="Classes\Logger" />
     <Folder Include="Classes\Execution Result Aggregate" />
     <Folder Include="Classes\Change Monitoring" />
+    <Folder Include="Classes\Event Logger" />
     <Folder Include="Classes\Nullable Base Class" />
     <Folder Include="Classes\Object base class" />
     <Folder Include="Classes\Notifications" />
@@ -109,6 +110,18 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="Classes\Change Monitoring\T_Monitor_Structure.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Classes\Event Logger\I_EventLogger.TcIO">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Classes\Event Logger\T_Alarm.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Classes\Event Logger\T_EventLogger.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Classes\Event Logger\T_Source.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="Classes\Execution Result Aggregate\T_ResultAggregate.TcPOU">

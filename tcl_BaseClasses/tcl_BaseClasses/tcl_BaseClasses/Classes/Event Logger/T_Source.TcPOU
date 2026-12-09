@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="T_Source" Id="{ec6146bf-7bbd-4838-be31-e50a04be35cc}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'no_explicit_call' := 'do not call this POU directly'}
+FUNCTION_BLOCK T_Source EXTENDS FB_TcSourceInfo
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="FB_init" Id="{49beb549-0449-4526-83d6-decb400f3577}">
+      <Declaration><![CDATA[METHOD FB_init : BOOL
+VAR_INPUT
+    bInitRetains  : BOOL; // if TRUE, the retain variables are initialized (warm start / cold start)
+    bInCopyCode   : BOOL; // if TRUE, the instance afterwards gets moved into the copy code (online change)
+    SourceName   : T_MaxString;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[SUPER^.sName := SourceName;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

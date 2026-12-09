@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
-<TcSmItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.beckhoff.com/schemas/2012/07/TcSmProject" TcSmVersion="1.0" TcVersion="3.1.4026.28" ClassName="CNestedPlcProjDef">
+<TcSmItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.beckhoff.com/schemas/2012/07/TcSmProject" TcSmVersion="1.0" TcVersion="3.1.4026.29" ClassName="CNestedPlcProjDef">
 	<Project Disabled="true" GUID="{77183005-6CED-49E8-8FF6-76B983034AB5}" Name="tcl_BaseClasses" PrjFilePath="..\..\tcl_BaseClasses\tcl_BaseClasses.plcproj" TmcFilePath="..\..\tcl_BaseClasses\tcl_BaseClasses.tmc" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
-		<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{5E4EA769-2FC7-4488-6F88-CD890BFE1648}" TmcPath="tcl_BaseClasses\tcl_BaseClasses.tmc">
+		<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{328CF837-4F62-9733-BC5A-4F129CE9C1D3}" TmcPath="tcl_BaseClasses\tcl_BaseClasses.tmc">
 			<Name>tcl_BaseClasses Instance</Name>
 			<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 		</Instance>

@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <Itf Name="I_EventLogger" Id="{a1e15532-7e21-4bec-b8d9-cbe5870a8ce5}">
+    <Declaration><![CDATA[INTERFACE I_EventLogger
+]]></Declaration>
+    <Method Name="ClearLoggedEvents" Id="{7d7560d1-da19-4986-819d-f51059694685}">
+      <Declaration><![CDATA[METHOD ClearLoggedEvents : BOOL
+VAR_INPUT
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="LogCritical" Id="{54939ec5-47f2-4e09-8210-19dbd6b0cfa7}">
+      <Declaration><![CDATA[METHOD LogCritical
+VAR_INPUT
+    Source  : I_TcSourceInfo;
+    Message : T_MaxString;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="LogDebug" Id="{b3bbd1c2-cc3e-4821-a381-580fd7092a33}">
+      <Declaration><![CDATA[METHOD LogDebug
+VAR_INPUT
+    Source  : I_TcSourceInfo;
+    Message : T_MaxString;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="LogError" Id="{0dbdf85a-3861-40e5-b201-0e7f2d437640}">
+      <Declaration><![CDATA[METHOD LogError
+VAR_INPUT
+    Source  : I_TcSourceInfo;
+    Message : T_MaxString;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="LogInfo" Id="{6bf54ac7-20f5-4475-99f5-fd343839efca}">
+      <Declaration><![CDATA[METHOD LogInfo
+VAR_INPUT
+    Source  : I_TcSourceInfo;
+    Message : T_MaxString;
+END_VAR
+]]></Declaration>
+    </Method>
+    <Method Name="LogWarning" Id="{ea7f66e4-2c55-4c5b-82fd-c7d165509f3a}">
+      <Declaration><![CDATA[METHOD LogWarning
+VAR_INPUT
+    Source  : I_TcSourceInfo;
+    Message : T_MaxString;
+END_VAR
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

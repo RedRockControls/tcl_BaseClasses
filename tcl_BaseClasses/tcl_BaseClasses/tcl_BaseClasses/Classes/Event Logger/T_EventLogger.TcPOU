@@ -1,0 +1,205 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="T_EventLogger" Id="{4d4ff87a-0dc0-4626-b506-5529a9cc2427}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'no_explicit_call' := 'do not call this POU directly'}
+FUNCTION_BLOCK T_EventLogger IMPLEMENTS I_EventLogger
+VAR
+    _EventLogger       : FB_TcEventLogger;
+    LastMessage        : T_MaxString;
+    RepeatMessageCount : UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="ClearLoggedEvents" Id="{d4838466-d670-4c26-b7a3-3d3245590eaa}">
+      <Declaration><![CDATA[METHOD ClearLoggedEvents : BOOL
+VAR
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ClearLoggedEvents := _EventLogger.ClearLoggedEvents(0);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="LogCritical" Id="{0825fd5c-5bec-467c-812a-e98292be66bc}">
+      <Declaration><![CDATA[METHOD LogCritical
+VAR_INPUT
+    Source  : I_TcSourceInfo;
+    Message : T_MaxString;
+END_VAR
+VAR_INST
+    Args : FB_TcArguments;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Message = LastMessage THEN
+    F_Inc(RepeatMessageCount);
+ELSE
+    RepeatMessageCount := 0;
+    LastMessage        := Message;
+END_IF
+
+IF RepeatMessageCount < 10 THEN // Avoid flooding the Event Logger...
+    Args.Clear().AddString(Message);
+    _EventLogger.SendMessageEx(stEventEntry := TC_EVENTS.PLC_Exceptions.LogCritical,
+                               ipSourceInfo := Source,
+                               nTimeStamp   := 0,
+                               ipArguments  := Args);
+END_IF
+
+IF RepeatMessageCount = 10 THEN // Avoid flooding the Event Logger...
+    Args.Clear().AddString('Event logging suspended - too many identical messages!');
+    _EventLogger.SendMessageEx(stEventEntry := TC_EVENTS.PLC_Exceptions.LogCritical,
+                               ipSourceInfo := Source,
+                               nTimeStamp   := 0,
+                               ipArguments  := Args);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="LogDebug" Id="{0840d9c8-093f-48a6-b83f-095ba4742935}">
+      <Declaration><![CDATA[METHOD LogDebug
+VAR_INPUT
+    Source  : I_TcSourceInfo;
+    Message : T_MaxString;
+END_VAR
+VAR_INST
+    Args : FB_TcArguments;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Message = LastMessage THEN
+    F_Inc(RepeatMessageCount);
+ELSE
+    RepeatMessageCount := 0;
+    LastMessage        := Message;
+END_IF
+
+IF RepeatMessageCount < 10 THEN // Avoid flooding the Event Logger...
+    Args.Clear().AddString(Message);
+    _EventLogger.SendMessageEx(stEventEntry := TC_EVENTS.PLC_Exceptions.LogDebug,
+                               ipSourceInfo := Source,
+                               nTimeStamp   := 0,
+                               ipArguments  := Args);
+END_IF
+
+IF RepeatMessageCount = 10 THEN // Avoid flooding the Event Logger...
+    Args.Clear().AddString('Event logging suspended - too many identical messages!');
+    _EventLogger.SendMessageEx(stEventEntry := TC_EVENTS.PLC_Exceptions.LogCritical,
+                               ipSourceInfo := Source,
+                               nTimeStamp   := 0,
+                               ipArguments  := Args);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="LogError" Id="{6e89cd63-5274-48c2-b0d8-b59526dbeccc}">
+      <Declaration><![CDATA[METHOD LogError
+VAR_INPUT
+    Source  : I_TcSourceInfo;
+    Message : T_MaxString;
+END_VAR
+VAR_INST
+    Args : FB_TcArguments;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Message = LastMessage THEN
+    F_Inc(RepeatMessageCount);
+ELSE
+    RepeatMessageCount := 0;
+    LastMessage        := Message;
+END_IF
+
+IF RepeatMessageCount < 10 THEN // Avoid flooding the Event Logger...
+    Args.Clear().AddString(Message);
+    _EventLogger.SendMessageEx(stEventEntry := TC_EVENTS.PLC_Exceptions.LogError,
+                               ipSourceInfo := Source,
+                               nTimeStamp   := 0,
+                               ipArguments  := Args);
+END_IF
+
+IF RepeatMessageCount = 10 THEN // Avoid flooding the Event Logger...
+    Args.Clear().AddString('Event logging suspended - too many identical messages!');
+    _EventLogger.SendMessageEx(stEventEntry := TC_EVENTS.PLC_Exceptions.LogCritical,
+                               ipSourceInfo := Source,
+                               nTimeStamp   := 0,
+                               ipArguments  := Args);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="LogInfo" Id="{cbbf5ad0-605a-4e9b-8d86-6d72eede95a4}">
+      <Declaration><![CDATA[METHOD LogInfo
+VAR_INPUT
+    Source  : I_TcSourceInfo;
+    Message : T_MaxString;
+END_VAR
+VAR_INST
+    Args : FB_TcArguments;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Message = LastMessage THEN
+    F_Inc(RepeatMessageCount);
+ELSE
+    RepeatMessageCount := 0;
+    LastMessage        := Message;
+END_IF
+
+IF RepeatMessageCount < 10 THEN // Avoid flooding the Event Logger...
+    Args.Clear().AddString(Message);
+    _EventLogger.SendMessageEx(stEventEntry := TC_EVENTS.PLC_Exceptions.LogInfo,
+                               ipSourceInfo := Source,
+                               nTimeStamp   := 0,
+                               ipArguments  := Args);
+END_IF
+
+IF RepeatMessageCount = 10 THEN // Avoid flooding the Event Logger...
+    Args.Clear().AddString('Event logging suspended - too many identical messages!');
+    _EventLogger.SendMessageEx(stEventEntry := TC_EVENTS.PLC_Exceptions.LogCritical,
+                               ipSourceInfo := Source,
+                               nTimeStamp   := 0,
+                               ipArguments  := Args);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="LogWarning" Id="{75073567-930f-4904-aac7-268af6316682}">
+      <Declaration><![CDATA[METHOD LogWarning
+VAR_INPUT
+    Source  : I_TcSourceInfo;
+    Message : T_MaxString;
+END_VAR
+VAR_INST
+    Args : FB_TcArguments;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF Message = LastMessage THEN
+    F_Inc(RepeatMessageCount);
+ELSE
+    RepeatMessageCount := 0;
+    LastMessage        := Message;
+END_IF
+
+IF RepeatMessageCount < 10 THEN // Avoid flooding the Event Logger...
+    Args.Clear().AddString(Message);
+    _EventLogger.SendMessageEx(stEventEntry := TC_EVENTS.PLC_Exceptions.LogWarning,
+                               ipSourceInfo := Source,
+                               nTimeStamp   := 0,
+                               ipArguments  := Args);
+END_IF
+
+IF RepeatMessageCount = 10 THEN // Avoid flooding the Event Logger...
+    Args.Clear().AddString('Event logging suspended - too many identical messages!');
+    _EventLogger.SendMessageEx(stEventEntry := TC_EVENTS.PLC_Exceptions.LogCritical,
+                               ipSourceInfo := Source,
+                               nTimeStamp   := 0,
+                               ipArguments  := Args);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

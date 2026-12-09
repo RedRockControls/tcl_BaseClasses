@@ -1,11 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.19">
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
   <POU Name="T_Execution" Id="{b17395d1-e10b-079c-263b-2eb9c4f6194b}" SpecialFunc="None">
     <Declaration><![CDATA[// Class for handling communications between a client requesting a service 
 // and a server providing the service
 
 {attribute 'no_explicit_call' := 'do not call this POU directly'}
-FUNCTION_BLOCK T_Execution EXTENDS T_Object IMPLEMENTS I_Execution, I_ExecutionResult
+FUNCTION_BLOCK T_Execution IMPLEMENTS I_Execution, I_ExecutionResult
 VAR
     _StartRequested  : BOOL;
     _Busy            : BOOL;
@@ -16,6 +16,16 @@ VAR
     _PendingError    : BOOL;
     _ErrorMsg        : T_MaxString;
     _PendingErrorMsg : T_MaxString;
+	
+    {attribute 'instance-path'}
+    {attribute 'no_init'}
+    _Name : T_MaxString; // Automatically initialised with the full name of the instance
+
+    _Project     : T_MaxString;
+    _Solution    : T_MaxString;
+    _GVL         : T_MaxString;
+    _Source      : FB_TcSourceInfo;
+    _Message     : FB_TcMessage;
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -130,12 +140,24 @@ END_VAR
     <Method Name="FB_init" Id="{ff7577e2-f2ff-4c2b-b71b-78960e7480f7}" FolderPath="Methods\">
       <Declaration><![CDATA[METHOD FB_init : BOOL
 VAR_INPUT
-	bInitRetains : BOOL; // if TRUE, the retain variables are initialized (warm start / cold start)
-	bInCopyCode : BOOL;  // if TRUE, the instance afterwards gets moved into the copy code (online change)
+    bInitRetains : BOOL; // if TRUE, the retain variables are initialized (warm start / cold start)
+    bInCopyCode  : BOOL; // if TRUE, the instance afterwards gets moved into the copy code (online change)
+END_VAR
+VAR
+    StringSplitter : T_StringSplitter;
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[_Source.sName := 'Execution';]]></ST>
+        <ST><![CDATA[StringSplitter.Init(Str    := _Name,
+                    Delim1 := '.',
+                    Delim2 := '');
+
+_Solution := StringSplitter.GetNext();
+_Project  := StringSplitter.GetNext();
+_GVL      := StringSplitter.GetNext();
+_Name     := StringSplitter.GetRemainder();
+
+_Source.sName := _Name;]]></ST>
       </Implementation>
     </Method>
     <Property Name="Name" Id="{4a0e8d76-e64a-42c8-826b-cacfd21b0049}" FolderPath="Properties\">
@@ -145,7 +167,7 @@ END_VAR
 END_VAR
 ]]></Declaration>
         <Implementation>
-          <ST><![CDATA[Name := SUPER^._Name;]]></ST>
+          <ST><![CDATA[Name := _Name;]]></ST>
         </Implementation>
       </Get>
     </Property>
@@ -167,7 +189,7 @@ END_VAR
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[IF _Busy THEN
-    _ErrorMsg := F_FormatStringEx1('%s - Execution aborted', SUPER^._Name);
+    _ErrorMsg := F_FormatStringEx1('%s - Execution aborted', _Name);
     _Message.CreateEx(TC_EVENTS.PLC_Exceptions.LogWarning, _Source);
     _Message.ipArguments.AddString(_ErrorMsg);
     _Message.Send(0);

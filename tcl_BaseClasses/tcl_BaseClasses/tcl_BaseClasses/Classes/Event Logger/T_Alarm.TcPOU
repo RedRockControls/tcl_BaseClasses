@@ -1,0 +1,155 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.21">
+  <POU Name="T_Alarm" Id="{1a5b84b8-8e80-40f5-9bf9-9715a51ca4bd}" SpecialFunc="None">
+    <Declaration><![CDATA[{attribute 'no_explicit_call' := 'do not call this POU directly'}
+FUNCTION_BLOCK T_Alarm
+VAR
+    _Active        : BOOL;
+    Created        : BOOL;
+    OnTimer_Active : T_OnTimer(PresetTime := 0);
+    RisingEdge1    : T_RisingEdge;
+    FallingEdge1   : T_FallingEdge;
+    TcAlarm        : FB_TcAlarm;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="Methods" Id="{f88707c5-e8ce-40d9-9ca3-551060d868f5}" />
+    <Folder Name="Properties" Id="{1ca6e086-f8de-43ea-9c3a-afcfa7619084}" />
+    <Property Name="Active" Id="{2a0a11ff-eca5-4145-be50-d5255200b904}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY Active : BOOL]]></Declaration>
+      <Get Name="Get" Id="{51d63eab-3c8d-4677-9901-b8510316aa66}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Active := _Active;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="ActiveFallingEdge" Id="{d58dd4a3-b36d-4bbc-bd2f-e064f0386997}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY ActiveFallingEdge : BOOL]]></Declaration>
+      <Get Name="Get" Id="{f6868b29-d99a-4f31-8057-61caa1cb923c}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ActiveFallingEdge := FallingEdge1.EdgeDetected;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="ActiveOrNotConfirmed" Id="{95443341-4878-404f-946d-452c440f00b8}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY ActiveOrNotConfirmed : BOOL]]></Declaration>
+      <Get Name="Get" Id="{28ed527b-3ef8-4a66-8a01-fbc017f91e34}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ActiveOrNotConfirmed := TcAlarm.bActive;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="ActiveRisingEdge" Id="{218e472d-f6ab-499c-93b4-230976234dd8}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY ActiveRisingEdge : BOOL]]></Declaration>
+      <Get Name="Get" Id="{e8b4ec72-089a-4227-863f-06c273fd1453}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[ActiveRisingEdge := RisingEdge1.EdgeDetected;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Property Name="Args" Id="{4a07668f-cca8-45b1-b389-09cdf74a9307}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY Args : I_TcArguments]]></Declaration>
+      <Get Name="Get" Id="{d4f36d97-d353-4bea-becc-457f9e49c682}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[Args := TcAlarm.ipArguments;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="Confirm" Id="{8d08f7d7-a305-40c8-bc72-b2baf9831649}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Confirm
+VAR_INPUT
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[TcAlarm.Confirm(0);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CyclicUpdate" Id="{83b89157-85eb-47de-b3c0-0fe3b795da5b}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD CyclicUpdate
+VAR_INPUT
+    Enable    : BOOL := TRUE;
+    Condition : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF OnTimer_Active.Delay(Enable AND Condition) THEN
+    _Active := TRUE;
+END_IF
+IF NOT Enable OR NOT Condition THEN 
+    _Active := FALSE;
+END_IF
+
+IF RisingEdge1.Test(_Active) THEN
+    TcAlarm.Raise(0);
+END_IF
+
+IF FallingEdge1.Test(_Active) THEN
+    TcAlarm.Clear(0,FALSE);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="FB_exit" Id="{1d79633c-21a9-4fa1-ac94-21a8ca667511}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD FB_exit : BOOL
+VAR_INPUT
+	bInCopyCode : BOOL; // if TRUE, the exit method is called for exiting an instance that is copied afterwards (online change).
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT bInCopyCode THEN
+    IF Created THEN
+        TcAlarm.Release();
+	END_IF
+END_IF]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="InactiveAndConfirmed" Id="{12c8bbbb-e6e6-443c-8b69-8a32b5036838}" FolderPath="Properties\">
+      <Declaration><![CDATA[PROPERTY InactiveAndConfirmed : BOOL]]></Declaration>
+      <Get Name="Get" Id="{ec1da712-8259-4a6c-a13b-f4d6eddb4cb2}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[InactiveAndConfirmed := (TcAlarm.eConfirmationState = TcEventConfirmationState.Confirmed) AND NOT _Active;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="Initialise" Id="{1baf3cef-c3c5-44fe-ba44-11f843505f61}" FolderPath="Methods\">
+      <Declaration><![CDATA[METHOD Initialise
+VAR_INPUT
+    stEventEntry      : TcEventEntry;
+    MustConfirm       : BOOL;
+    ipSourceInfo      : I_TcSourceInfo;
+	DelayTime       : LREAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[THIS^.OnTimer_Active.PresetTime := DelayTime;
+
+TcAlarm.CreateEx(
+    stEventEntry,
+    MustConfirm,
+    ipSourceInfo);
+Created := TRUE;    
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>
